@@ -622,7 +622,7 @@
                         console.error('Product listing refresh error:', error);
                     }
                 } finally {
-                    if (requestId === searchRequestId) {
+                    if (requestId === searchRequestId) { 
                         isSearching = false;
                     }
                 }
