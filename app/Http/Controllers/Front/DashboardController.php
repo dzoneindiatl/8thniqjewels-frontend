@@ -69,8 +69,16 @@ class DashboardController extends Controller
             $referalCustomerList = array();
             $paymentDetails = array();
             $referalMaxPercentage = 0;
+            $affiliateCustomers = collect();
 
             if(auth()->guard('customer')->user()->user_role_id==5){
+                if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'parent_id')) {
+                    $affiliateCustomers = User::where('parent_id', Auth::guard('customer')->user()->id)
+                        ->where('user_role_id', 4)
+                        ->orderBy('name')
+                        ->get(['id', 'name', 'email']);
+                }
+
                 // For Affliate User orders 
                 if($referralCode || true){
                     $referalOrderCurentDetails = Order::with('items', 'items.productGraphics', 'coupon')
@@ -121,7 +129,7 @@ class DashboardController extends Controller
                 ->telegram()
                 ->reddit();
 
-            return view('front.modules.dashboard.index', compact('user', 'userAddressDetails', 'countries', 'states','orderCurentDetails','orderDelivedDetails','orderCancelledDetails', 'share_buttons', 'allStatuses', 'redeemedamount', 'totalrefund','wishlistData','referalOrderCurentDetails','referalOrderDelivedDetails','referalOrderCancelledDetails','referalCustomerList','paymentDetails','referalMaxPercentage'));
+            return view('front.modules.dashboard.index', compact('user', 'userAddressDetails', 'countries', 'states','orderCurentDetails','orderDelivedDetails','orderCancelledDetails', 'share_buttons', 'allStatuses', 'redeemedamount', 'totalrefund','wishlistData','referalOrderCurentDetails','referalOrderDelivedDetails','referalOrderCancelledDetails','referalCustomerList','paymentDetails','referalMaxPercentage','affiliateCustomers'));
         } else {
             return redirect()->route('home.index');
         }

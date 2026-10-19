@@ -142,6 +142,13 @@ class CheckoutController extends Controller
     }
     public function placeOrder(Request $request)
     {
+        if ((int) Auth::guard('customer')->user()?->user_role_id === 5) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Affiliate accounts cannot purchase products.',
+            ], 403);
+        }
+
         $resp = [];
 
         // Backend Order validation 
@@ -588,6 +595,22 @@ class CheckoutController extends Controller
                 'coupon_id' => $coupon_id,
                 'order_id' => $order->id,
             ]);
+
+            $redeemingCustomer = Auth::guard('customer')->user();
+            $affiliate = $coupon->created_by
+                ? User::find($coupon->created_by)
+                : null;
+
+            if (
+                $affiliate
+                && (int) $affiliate->user_role_id === 5
+                && (int) $redeemingCustomer->user_role_id === 4
+                && !$coupon->coupon_user()->exists()
+            ) {
+                $redeemingCustomer->parent_id = $affiliate->id;
+                $redeemingCustomer->save();
+            }
+
             if ($coupon->available_coupons) {
                 $coupon->decrement('available_coupons');
                 $coupon->save();
@@ -964,7 +987,7 @@ class CheckoutController extends Controller
         $coupon = Coupon::where('coupon_code', $coupon_code)
             ->where('is_active', 1)
             ->where(function ($query) {
-                $query->where('end_date', '>=', Carbon::now())
+                $query->where('end_date', '>=', Carbon::today())
                     ->orwhereNull('end_date');
             })
             ->where(function ($query) use ($userId) {
@@ -975,6 +998,14 @@ class CheckoutController extends Controller
         if (!$coupon) {
             return response()->json(['status' => false, 'message' => 'Invalid or inactive coupon.']);
         }
+
+        if (
+            $coupon->created_by
+            && (int) (Auth::guard('customer')->user()->user_role_id ?? 0) === 5
+        ) {
+            return response()->json(['status' => false, 'message' => 'Affiliate accounts cannot redeem affiliate coupons.']);
+        }
+
         $checkCategory = $coupon->category_id;
         $checkSubCat = !empty($coupon->sub_categories) ? array_filter(json_decode($coupon->sub_categories, true)) : null;
         if ($checkCategory || $checkSubCat) {
@@ -1050,16 +1081,20 @@ class CheckoutController extends Controller
 
         // Limit check
         if (!$coupon->is_unlimited && $coupon->available_coupons <= 0) {
-            return response()->json(['status' => false, 'message' => 'Coupon limit reached.']);
+            $message = !empty($coupon->created_by) ? 'Coupon expired.' : 'Coupon limit reached.';
+            return response()->json(['status' => false, 'message' => $message]);
         }
 
         // Private user check
-        if ($coupon->coupon_type === 'private') {
+        $couponUsers = $coupon->coupon_user->pluck('user_id')
+            ->map(static function ($id) {
+                return (int) $id;
+            })->all();
+        if ($couponUsers || $coupon->coupon_type === 'private') {
             if (!$userId) {
                 return response()->json(['status' => false, 'message' => 'Login required to apply this coupon.']);
             }
-            $couponUsers = $coupon?->coupon_user?->pluck('user_id')?->toArray() ?? [];
-            if (!in_array($userId, $couponUsers)) {
+            if (!in_array((int) $userId, $couponUsers, true)) {
                 return response()->json(['status' => false, 'message' => 'You are not allowed to use this private coupon.']);
             }
             /* if (!$request->user_id || !$coupon->customers->contains($request->user_id)) {

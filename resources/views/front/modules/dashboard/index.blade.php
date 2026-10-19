@@ -206,27 +206,23 @@
                                                                                 <input type="date" class="form-control" id="start_date" name="start_date" value="">
                                                                             </div>
                                                                             <div class="col-xl-3">
-                                                                                <label for="end_date" class="form-label">Valid To</label>
-                                                                                <input type="date" class="form-control" id="end_date" name="end_date" value="">
+                                                                                <label for="end_date" class="form-label"><span class="text-danger">*</span>Expiry Date</label>
+                                                                                <input type="date" class="form-control" id="end_date" name="end_date" min="{{ now()->toDateString() }}" value="" required>
                                                                             </div>
 
-                                                                            <!-- Is Unlimited -->
-                                                                            <div class="col-xl-3">
-                                                                                <label for="is_unlimited" class="form-label">Is Unlimited</label>
-                                                                                <select class="select2 form-control" name="is_unlimited" id="is_unlimited">
-                                                                                    <option selected value="0">No</option>
-                                                                                    <option value="1">Yes</option>
-                                                                                </select>
-                                                                            </div>
-
-                                                                            <div class="col-xl-3" id="availableCouponsField">
-                                                                                <label for="available_coupons" class="form-label"><span class="text-danger">*</span>Available Coupons</label>
-                                                                                <input type="number" class="form-control" id="available_coupons" name="available_coupons" min="1" step="1" value="" placeholder="Quantity">
-                                                                            </div>
-
-                                                                            <div class="col-xl-3 per_user_avalibity" style="display: ;">
-                                                                                <label for="per_user_avalibity" class="form-label"><span class="text-danger">*</span>Per User Available Coupons</label>
-                                                                                <input type="number" class="form-control " id="per_user_avalibity" name="per_user_avalibity" min="1" step="1" value="" placeholder="Quantity">
+                                                                            <div class="col-xl-6">
+                                                                                <label for="coupon_customer_id" class="form-label">Assign to Customer <span class="text-muted">(optional)</span></label>
+                                                                                @if($affiliateCustomers->isNotEmpty())
+                                                                                    <select class="form-control" id="coupon_customer_id" name="customer_id">
+                                                                                        <option value="">Select Customer</option>
+                                                                                        @foreach($affiliateCustomers as $affiliateCustomer)
+                                                                                            <option value="{{ $affiliateCustomer->id }}">{{ $affiliateCustomer->name }} ({{ $affiliateCustomer->email }})</option>
+                                                                                        @endforeach
+                                                                                    </select>
+                                                                                @else
+                                                                                    <div class="border rounded p-3 text-muted">No customers are linked to your affiliate account yet.</div>
+                                                                                @endif
+                                                                                <small class="form-text text-muted d-block mt-2">Select one customer to restrict the coupon to them. Leave unassigned to allow any customer to use it once.</small>
                                                                             </div>
 
                                                                             <!-- Status -->

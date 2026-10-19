@@ -36,7 +36,31 @@ function escapeCartHtml(value) {
     return $('<div>').text(value == null ? '' : String(value)).html();
 }
 
+document.addEventListener('click', function (event) {
+    if (Number(currentUserRoleId) !== 5) {
+        return;
+    }
+
+    let target = event.target;
+    if (!(target instanceof Element)) {
+        return;
+    }
+
+    let addToCartButton = target.closest('.addToCartBtn');
+    if (!addToCartButton) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    showFlashMessage('Affiliate accounts cannot purchase products.', 'error');
+}, true);
+
 $(document).on('click', '.addToCartBtn', function () {  
+    if (Number(currentUserRoleId) === 5) {
+        return false;
+    }
+
     //alert('here');
     let button = $(this);
     let productId = button.data('id');
@@ -486,8 +510,9 @@ function priceCalculation() {
         taxableAmount = grandTotal;
     }
     const orderTotals = calculateCartTotals(cartItems);
+    const shippingCharge = Number(totalShippingCharge) || 0;
     let finalAmount = $('#productListContainer').length
-        ? orderTotals.finalAmount
+        ? Math.max(0, orderTotals.finalAmount - shippingCharge)
         : grandTotal;
     if ($('#productListContainer').length) {
         $('.finalAmount').closest('tr').find('td:first').text(
@@ -495,7 +520,7 @@ function priceCalculation() {
         );
         const $paymentNote = $('#made-to-order-payment-note');
         if (orderTotals.pendingAmount > 0) {
-            $paymentNote.text(`Pay ₹${orderTotals.finalAmount.toFixed(2)} now. The remaining ₹${orderTotals.pendingAmount.toFixed(2)} is due when your order ships.`).show();
+            $paymentNote.text(`Pay ₹${finalAmount.toFixed(2)} now. The remaining ₹${orderTotals.pendingAmount.toFixed(2)} is due when your order ships.`).show();
         } else {
             $paymentNote.hide().empty();
         }
@@ -528,11 +553,7 @@ function priceCalculation() {
     }
     if (finalAmount > 0) {
         //$('.finalAmount').html(`₹${finalAmount.toFixed(2)}`);
-        if (taxOption == 'inclusive') {
-            $('.finalAmount').html(`₹${(Math.floor(finalAmount))}`);
-        } else if (taxOption == 'exclusive') {
-            $('.finalAmount').html(`₹${(Math.floor(finalAmount + totalTaxPrice))}`);
-        }
+        $('.finalAmount').html(`₹${Math.floor(finalAmount)}`);
         $('.checkoutButton').removeClass('disabled-link');
     } else {
         $('.finalAmount').html(`₹0`);

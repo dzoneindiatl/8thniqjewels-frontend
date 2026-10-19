@@ -692,7 +692,8 @@ function renderCart() {
     let couponDiscount = parseFloat(localStorage.getItem('coupon_discount')) || 0;
     if (cartItems.length === 0) {
         $container.html('<p>Your cart is empty.</p>');
-        $('#totalMrp, #delivery, #totalDiscount, #subTotal, #couponDiscount, #total-items, #grandTotal, #taxableAmount, #taxPrice, .finalAmount').text('₹0');
+        $('#totalMrp, #delivery, #totalDiscount, #subTotal, #couponDiscount, #total-items, #grandTotal, #taxableAmount, #taxPrice, #totalShippingCharge, #cartTotal, #totalPayable, .finalAmount').text('₹0');
+        $('#amountDueNowRow').hide();
         $('#pay_now').remove();
         $('#shoopping_continue').show();
         $('.Delivery-sec').html('<h3>Your Cart is empty !!!</h3><img src="https://vasvi.in/assets/front/img/vasvi-cart-empty.jpg" style="width:200px !important;height:200px !important" alt="cart empty"></br><button class="w-100 full-btn" id="shoopping_continue"><a href="https://vasvi.in/" style="color:#fff">Add to Cart Any Item</a></button>');
@@ -757,10 +758,12 @@ function renderCart() {
 
     console.log(totalShippingCharge);
     const orderTotals = calculateCartTotals(cartItems);
+    console.log('orderTotals : ', orderTotals,orderTotals.finalAmount);
     let finalAmount = orderTotals.finalAmount;
-    $('.finalAmount').closest('tr').find('td:first').text(
-        orderTotals.pendingAmount > 0 ? '50% deposit due now' : 'Cart total'
-    );
+    const shippingCharge = Number(totalShippingCharge) || 0;
+    $('#cartTotal').text(`₹${Math.floor(orderTotals.fullOrderTotal - shippingCharge)}`);
+    $('#totalPayable').text(`₹${Math.floor(orderTotals.fullOrderTotal)}`);
+    $('#amountDueNowRow').toggle(orderTotals.pendingAmount > 0);
     // Update Summary
 
     // Maanage COD checkbox text value 
@@ -798,11 +801,7 @@ function renderCart() {
     }
     if (finalAmount > 0) {
         //$('.finalAmount').html(`₹${finalAmount.toFixed(2)}`);
-        if (taxOption == 'inclusive') {
-            $('.finalAmount').html(`₹${Math.floor(finalAmount)}`);
-        } else if (taxOption == 'exclusive') {
-            $('.finalAmount').html(`₹${Math.floor(finalAmount + totalTaxPrice)}`);
-        }
+        $('.finalAmount').html(`₹${Math.floor(finalAmount)}`);
         $('.checkoutButton').removeClass('disabled-link');
     } else {
         $('.finalAmount').html(`₹0`);
@@ -855,6 +854,7 @@ function calculateCartTotals(cartItems) {
     let couponDiscount = parseFloat(localStorage.getItem('coupon_discount')) || 0;
     let shippingCharge = Number(totalShippingCharge) || 0;
     let exclusiveTax = taxOption === 'exclusive' ? totalTaxPrice : 0;
+    console.log("Amount Details","fullProductTotal=",fullProductTotal, "exclusiveTax=", exclusiveTax, "shippingCharge=", shippingCharge, "couponDiscount=", couponDiscount);
     let fullOrderTotal = fullProductTotal + exclusiveTax + shippingCharge - couponDiscount;
     let hasMakeToOrderItem = cartItems.some(item => Number(item.instock) === 0);
     let dueNowTotal = hasMakeToOrderItem

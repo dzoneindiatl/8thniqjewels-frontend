@@ -953,6 +953,10 @@ class HomeController extends Controller
 
     public function viewBag()
     {
+        if ((int) Auth::guard('customer')->user()?->user_role_id === 5) {
+            return redirect()->route('front-home.index')->with('error', 'Affiliate accounts cannot purchase products.');
+        }
+
         try {
             $isWishlisted = [];
             $cartItems = [];
@@ -1004,6 +1008,10 @@ class HomeController extends Controller
 
     public function checkoutBag()
     {   
+        if ((int) Auth::guard('customer')->user()?->user_role_id === 5) {
+            return redirect()->route('front-home.index')->with('error', 'Affiliate accounts cannot purchase products.');
+        }
+
         try {
             $cartItems = [];
             $userBillingAddress = [];
