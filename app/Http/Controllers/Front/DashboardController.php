@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\Auth\AuthRequest;
 use App\Models\ProductVariantCombination;
-use App\Models\AffliatePaymentHistory; 
+use App\Models\AffliatePaymentHistory;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Redirect, Session, Config, DB, Response, Str;
@@ -36,103 +36,112 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         try {
-            
-        if (Auth::guard('customer')->check()) {
-            $user = User::where('id', Auth::guard('customer')->user()->id)->first();
-            $redeemedamount = WalletHistory::where('user_id', $user->id)->where('type', 'debit')->sum('amount');
-            $totalrefund = WalletHistory::where('user_id', $user->id)
-                ->where('type', 'credit')
-                ->where('description', 'like', '%refund%')
-                ->sum('amount');
-            $userAddressDetails = UserAddress::where('user_id', Auth::guard('customer')->user()->id)->get();
-            $countries = Country::where('is_active', 1)->pluck('name', 'id');
-            $states = State::where('country_id', 101)->where('is_active', 1)->pluck('name', 'id');
-            $allStatuses = OrderStatus::orderBy('step')->where('active', 1)->pluck('name', 'id');
-            $referralLink = url('?referral=' . Auth::guard('customer')->user()->user_referral_code);
-            $referralCode = Auth::guard('customer')->user()->user_referral_code;
 
-            $orderCurentDetails = array();
-            $orderDelivedDetails = array();
-            $orderCancelledDetails = array();
-            if(auth()->guard('customer')->user()->user_role_id==4){
-                // $orderDetails = Order::with('items', 'items.productGraphics')->where('user_id', Auth::guard('customer')->user()->id)->orderBy('id', 'desc')->get();
-                $orderCurentDetails = Order::with('items', 'items.productGraphics')->where('user_id', Auth::guard('customer')->user()->id)->whereNotIn('status',array('delivered','cancelled','cancelled_by_customer','return-rejected'))->orderBy('id', 'desc')->get();
-                $orderDelivedDetails = Order::with('items', 'items.productGraphics')->where('user_id', Auth::guard('customer')->user()->id)
-                ->whereIn('status',array('delivered'))->orderBy('id', 'desc')->get();
-                $orderCancelledDetails = Order::with('items', 'items.productGraphics')->where('user_id', Auth::guard('customer')->user()->id)
-                ->whereIn('status',array('cancelled','cancelled_by_customer','return-rejected'))->orderBy('id', 'desc')->get();
-            }
-            
-            $referalOrderCurentDetails = array();
-            $referalOrderDelivedDetails = array();
-            $referalOrderCancelledDetails = array();
-            $referalCustomerList = array();
-            $paymentDetails = array();
-            $referalMaxPercentage = 0;
-            $affiliateCustomers = collect();
+            if (Auth::guard('customer')->check()) {
+                $user = User::where('id', Auth::guard('customer')->user()->id)->first();
+                $redeemedamount = WalletHistory::where('user_id', $user->id)->where('type', 'debit')->sum('amount');
+                $totalrefund = WalletHistory::where('user_id', $user->id)
+                    ->where('type', 'credit')
+                    ->where('description', 'like', '%refund%')
+                    ->sum('amount');
+                $userAddressDetails = UserAddress::where('user_id', Auth::guard('customer')->user()->id)->get();
+                $countries = Country::where('is_active', 1)->pluck('name', 'id');
+                $states = State::where('country_id', 101)->where('is_active', 1)->pluck('name', 'id');
+                $allStatuses = OrderStatus::orderBy('step')->where('active', 1)->pluck('name', 'id');
+                $referralLink = url('?referral=' . Auth::guard('customer')->user()->user_referral_code);
+                $referralCode = Auth::guard('customer')->user()->user_referral_code;
 
-            if(auth()->guard('customer')->user()->user_role_id==5){
-                if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'parent_id')) {
-                    $affiliateCustomers = User::where('parent_id', Auth::guard('customer')->user()->id)
-                        ->where('user_role_id', 4)
-                        ->orderBy('name')
-                        ->get(['id', 'name', 'email']);
+                $orderCurentDetails = array();
+                $orderDelivedDetails = array();
+                $orderCancelledDetails = array();
+                if (auth()->guard('customer')->user()->user_role_id == 4) {
+                    // $orderDetails = Order::with('items', 'items.productGraphics')->where('user_id', Auth::guard('customer')->user()->id)->orderBy('id', 'desc')->get();
+                    $orderCurentDetails = Order::with('items', 'items.productGraphics')->where('user_id', Auth::guard('customer')->user()->id)->whereNotIn('status', array('delivered', 'cancelled', 'cancelled_by_customer', 'return-rejected'))->orderBy('id', 'desc')->get();
+                    $orderDelivedDetails = Order::with('items', 'items.productGraphics')->where('user_id', Auth::guard('customer')->user()->id)
+                        ->whereIn('status', array('delivered'))->orderBy('id', 'desc')->get();
+                    $orderCancelledDetails = Order::with('items', 'items.productGraphics')->where('user_id', Auth::guard('customer')->user()->id)
+                        ->whereIn('status', array('cancelled', 'cancelled_by_customer', 'return-rejected'))->orderBy('id', 'desc')->get();
                 }
 
-                // For Affliate User orders 
-                if($referralCode || true){
-                    $referalOrderCurentDetails = Order::with('items', 'items.productGraphics', 'coupon')
-                    ->where('referal_user_id', Auth::guard('customer')->user()->id)
-                    ->where('is_referal',1)
-                    ->whereNotIn('status',array('delivered','cancelled','cancelled_by_customer','return-rejected'))->orderBy('id', 'desc')->get();
-                    
-                    
-                    $referalOrderDelivedDetails = Order::with('items', 'items.productGraphics')
-                    ->where('referal_user_id', Auth::guard('customer')->user()->id)
-                    ->where('is_referal',1)
-                    ->whereIn('status',array('delivered'))->orderBy('id', 'desc')->get();
+                $referalOrderCurentDetails = array();
+                $referalOrderDelivedDetails = array();
+                $referalOrderCancelledDetails = array();
+                $referalCustomerList = array();
+                $paymentDetails = array();
+                $referalMaxPercentage = 0;
+                $affiliateCustomers = collect();
 
-                    $referalOrderCancelledDetails = Order::with('items', 'items.productGraphics')
-                    ->where('referal_user_id', Auth::guard('customer')->user()->id)
-                    ->where('is_referal',1)
-                    ->whereIn('status',array('cancelled','cancelled_by_customer','return-rejected'))->orderBy('id', 'desc')->get();
+                if (auth()->guard('customer')->user()->user_role_id == 5) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'parent_id')) {
+                        $affiliateCustomers = User::where('parent_id', Auth::guard('customer')->user()->id)
+                            ->where('user_role_id', 4)
+                            ->orderBy('name')
+                            ->get(['id', 'name', 'email']);
+                    }
 
-                    $referalCustomerList = Order::where('referal_user_id', Auth::guard('customer')->user()->id)
-                    ->where('is_referal', 1)
-                    ->select('user_id', 'coupon_name')
-                    ->get()
-                    ->groupBy('user_id')
-                    ->map(function ($group) {
-                        return [
-                            'total_count' => $group->count(),
-                            'coupon_name' => $group->pluck('coupon_name')->unique()->toArray() // This gives you the IDs
-                        ];
-                    });
+                    // For Affliate User orders 
+                    if ($referralCode || true) {
+                        $referalOrderCurentDetails = Order::with('items', 'items.productGraphics', 'coupon')
+                            ->where('referal_user_id', Auth::guard('customer')->user()->id)
+                            ->where('is_referal', 1)
+                            ->whereNotIn('status', array('delivered', 'cancelled', 'cancelled_by_customer', 'return-rejected'))->orderBy('id', 'desc')->get();
 
-                    $paymentDetails = AffliatePaymentHistory::where('affiliate_id', Auth::guard('customer')->user()->id)
-                    ->orderBy('id', 'desc')->get();
 
-                    $referalMaxPercentage = auth()->guard('customer')->user()->referal_max_percentage;
+                        $referalOrderDelivedDetails = Order::with('items', 'items.productGraphics')
+                            ->where('referal_user_id', Auth::guard('customer')->user()->id)
+                            ->where('is_referal', 1)
+                            ->whereIn('status', array('delivered'))->orderBy('id', 'desc')->get();
+
+                        $referalOrderCancelledDetails = Order::with('items', 'items.productGraphics')
+                            ->where('referal_user_id', Auth::guard('customer')->user()->id)
+                            ->where('is_referal', 1)
+                            ->whereIn('status', array('cancelled', 'cancelled_by_customer', 'return-rejected'))->orderBy('id', 'desc')->get();
+
+                        $referalCustomerList = Order::where(
+                            'referal_user_id',
+                            Auth::guard('customer')->user()->id
+                        )
+                            ->where('is_referal', 1)
+                            ->select('user_id', 'coupon_name')
+                            ->get()
+                            ->groupBy('user_id')
+                            ->map(function ($group) {
+                                $couponIds = $group->pluck('coupon_name')->unique();
+
+                                $couponNames = \App\Models\Coupon::whereIn('id', $couponIds)
+                                    ->pluck('name')
+                                    ->toArray();
+
+                                return [
+                                    'total_count' => $group->count(),
+                                    'coupon_name' => $couponNames,
+                                ];
+                            });
+
+                        $paymentDetails = AffliatePaymentHistory::where('affiliate_id', Auth::guard('customer')->user()->id)
+                            ->orderBy('id', 'desc')->get();
+
+                        $referalMaxPercentage = auth()->guard('customer')->user()->referal_max_percentage;
+                    }
+                    // For Affliate User orders 
                 }
-                // For Affliate User orders 
+
+                $shareTitle = 'Join me on 8thnique! Use my referral link.';
+
+                $wishlistData = Wishlist::where('user_id', auth()->guard('customer')->user()->id)->limit(10)->get();
+
+                $share_buttons = \Jorenvh\Share\ShareFacade::page($referralLink, $shareTitle)
+                    ->facebook()
+                    ->twitter()
+                    ->linkedin()
+                    ->whatsapp()
+                    ->telegram()
+                    ->reddit();
+
+                return view('front.modules.dashboard.index', compact('user', 'userAddressDetails', 'countries', 'states', 'orderCurentDetails', 'orderDelivedDetails', 'orderCancelledDetails', 'share_buttons', 'allStatuses', 'redeemedamount', 'totalrefund', 'wishlistData', 'referalOrderCurentDetails', 'referalOrderDelivedDetails', 'referalOrderCancelledDetails', 'referalCustomerList', 'paymentDetails', 'referalMaxPercentage', 'affiliateCustomers'));
+            } else {
+                return redirect()->route('home.index');
             }
-            
-            $shareTitle = 'Join me on 8thnique! Use my referral link.';
-
-            $wishlistData = Wishlist::where('user_id', auth()->guard('customer')->user()->id)->limit(10)->get();
-
-            $share_buttons = \Jorenvh\Share\ShareFacade::page($referralLink, $shareTitle)
-                ->facebook()
-                ->twitter()
-                ->linkedin()
-                ->whatsapp()
-                ->telegram()
-                ->reddit();
-
-            return view('front.modules.dashboard.index', compact('user', 'userAddressDetails', 'countries', 'states','orderCurentDetails','orderDelivedDetails','orderCancelledDetails', 'share_buttons', 'allStatuses', 'redeemedamount', 'totalrefund','wishlistData','referalOrderCurentDetails','referalOrderDelivedDetails','referalOrderCancelledDetails','referalCustomerList','paymentDetails','referalMaxPercentage','affiliateCustomers'));
-        } else {
-            return redirect()->route('home.index');
-        }
         } catch (Exception $e) {
             // @dd($e->getMessage());
             Log::error($e);
@@ -299,9 +308,9 @@ class DashboardController extends Controller
                 $request->all(),
 
                 array(
-                    'image'      => 'nullable|mimes:jpg,jpeg,png,webp',
+                    'image' => 'nullable|mimes:jpg,jpeg,png,webp',
                     'email' => ['required', 'email', Rule::unique('users')->ignore(auth()->guard('customer')->user()->id)->where('user_role_id', config('constant.ROLE_ID.CUSTOMER_ROLE_ID'))],
-                    'phone_number' =>  ['required', 'numeric', Rule::unique('users')->ignore(auth()->guard('customer')->user()->id)->where('user_role_id', config('constant.ROLE_ID.CUSTOMER_ROLE_ID')), 'digits:10'],
+                    'phone_number' => ['required', 'numeric', Rule::unique('users')->ignore(auth()->guard('customer')->user()->id)->where('user_role_id', config('constant.ROLE_ID.CUSTOMER_ROLE_ID')), 'digits:10'],
 
                 ),
                 array(
@@ -313,13 +322,13 @@ class DashboardController extends Controller
             );
             if ($validator->fails()) {
                 //$response = $this->change_error_msg_layout($validator->errors()->getMessages());
-               // return Response::json($response, 200);
+                // return Response::json($response, 200);
 
                 return Redirect::route('user.dashboard')->withErrors($validator);
-                
+
             } else {
                 DB::beginTransaction();
-                $obj   = User::find(Auth::guard('customer')->user()->id);
+                $obj = User::find(Auth::guard('customer')->user()->id);
                 $obj->name = $request->name;
                 $obj->phone_number = $request->phone_number;
                 $obj->gender = $request->gender;
@@ -341,7 +350,7 @@ class DashboardController extends Controller
                 }
                 $obj->save();
                 $lastId = $obj->id;
-                 DB::commit();
+                DB::commit();
 
                 // $response = array();
                 // $response["status"] = "success";
@@ -397,7 +406,7 @@ class DashboardController extends Controller
                 return Response::json($response, 200);
             } else {
                 DB::beginTransaction();
-                $obj   = User::find(Auth::guard('customer')->user()->id);
+                $obj = User::find(Auth::guard('customer')->user()->id);
                 $obj->password = Hash::make($request->new_password);
                 $obj->save();
                 $lastId = $obj->id;
@@ -427,16 +436,17 @@ class DashboardController extends Controller
     public function addAddress(Request $request)
     {
         if (!empty($request->all())) {
-            $validator = Validator::make( $request->all(),
+            $validator = Validator::make(
+                $request->all(),
                 array(
-                    'address'      => 'required',
-                    'name'      => 'required',
-                   // 'email' => ['required', 'email'],
-                    'phone_number' =>  ['required', 'numeric', 'digits:10'],
-                    'country_id'      => ['required', 'numeric'],
-                    'state_id'      => ['required', 'numeric'],
+                    'address' => 'required',
+                    'name' => 'required',
+                    // 'email' => ['required', 'email'],
+                    'phone_number' => ['required', 'numeric', 'digits:10'],
+                    'country_id' => ['required', 'numeric'],
+                    'state_id' => ['required', 'numeric'],
                     'city_id' => ['required', 'numeric'],
-                    'postal_code' =>['required', 'numeric', 'digits:6'],
+                    'postal_code' => ['required', 'numeric', 'digits:6'],
                     'type' => 'required',
                     'address_type' => 'required',
                 )
@@ -446,10 +456,10 @@ class DashboardController extends Controller
                 return Response::json($response, 200);
             } else {
                 DB::beginTransaction();
-                if(!empty($request->address_id)){
-                    $obj   = UserAddress::find($request->address_id);
+                if (!empty($request->address_id)) {
+                    $obj = UserAddress::find($request->address_id);
                 } else {
-                    $obj   = new UserAddress;
+                    $obj = new UserAddress;
                 }
                 $obj->user_id = Auth::guard('customer')->user()->id;
                 $obj->name = !empty($request->name) ? $request->name : NULL;
@@ -505,11 +515,11 @@ class DashboardController extends Controller
             $validator = Validator::make(
                 $request->all(),
                 array(
-                    'name'      => 'required',
+                    'name' => 'required',
                     'email' => ['required', 'email'],
-                    'phone_number' =>  ['required', 'numeric', 'digits:10'],
-                    'country'      => 'required',
-                    'address_line_1'      => 'required',
+                    'phone_number' => ['required', 'numeric', 'digits:10'],
+                    'country' => 'required',
+                    'address_line_1' => 'required',
                     'postal_code' => 'required',
                     'city' => 'required',
                     'state' => 'required',
@@ -520,7 +530,7 @@ class DashboardController extends Controller
                 return Response::json($response, 200);
             } else {
                 DB::beginTransaction();
-                $obj   = UserAddress::find($addressId);
+                $obj = UserAddress::find($addressId);
                 $obj->name = !empty($request->name) ? $request->name : NULL;
                 $obj->email = !empty($request->email) ? $request->email : NULL;
                 $obj->phone_number = !empty($request->phone_number) ? $request->phone_number : NULL;
@@ -571,7 +581,7 @@ class DashboardController extends Controller
             if ($checkIfAddressExists->is_primary == 1) {
                 $addressCount = UserAddress::where('user_id', $checkIfAddressExists->user_id)->count();
                 if ($addressCount > 0) {
-                     UserAddress::where('user_id', $checkIfAddressExists->user_id)->first()->update(['is_primary' => 1]);
+                    UserAddress::where('user_id', $checkIfAddressExists->user_id)->first()->update(['is_primary' => 1]);
                 }
             }
             $response = array();
@@ -599,7 +609,7 @@ class DashboardController extends Controller
             $response["msg"] = trans("Address made primary successfully");
             return Response::json($response, 200);
         } else {
-             $response = array();
+            $response = array();
             $response["status"] = false;
             $response["msg"] = trans("invalid request");
             return Response::json($response, 200);
@@ -676,11 +686,11 @@ class DashboardController extends Controller
         }
     }
 
-    public function getAddresseById(Request $request,$addressId)
+    public function getAddresseById(Request $request, $addressId)
     {
         try {
             $userAddresses = UserAddress::where('user_id', Auth::guard('customer')->user()->id)->where('id', $addressId)->get();
-            if(!empty($userAddresses)){
+            if (!empty($userAddresses)) {
                 return $userAddresses;
             } else {
                 return 'NULL';
@@ -691,16 +701,16 @@ class DashboardController extends Controller
         }
     }
 
-    public function blockReferalCode(Request $request, $affiliate_id,$customer_id,$referal_code,$status)
+    public function blockReferalCode(Request $request, $affiliate_id, $customer_id, $referal_code, $status)
     {
-        if($affiliate_id=='' || $customer_id=='' || $referal_code==''){
+        if ($affiliate_id == '' || $customer_id == '' || $referal_code == '') {
             return response()->json(['status' => false, 'message' => 'Parameter is not valid']);
         }
-        if($status=='add'){
+        if ($status == 'add') {
             $BlockedReferalcode = new BlockedReferalcode;
             $BlockedReferalcode->affiliate_id = $affiliate_id ?? '';
-            $BlockedReferalcode->customer_id    = $customer_id     ?? '';
-            $BlockedReferalcode->referal_code    = $referal_code     ?? '';
+            $BlockedReferalcode->customer_id = $customer_id ?? '';
+            $BlockedReferalcode->referal_code = $referal_code ?? '';
             if ($BlockedReferalcode->save()) {
                 return response()->json(['status' => true, 'message' => 'Referal Code successfully blocked']);
             } else {
@@ -708,7 +718,7 @@ class DashboardController extends Controller
             }
         }
 
-        if($status=='remove'){
+        if ($status == 'remove') {
             if (BlockedReferalcode::where('affiliate_id', $affiliate_id)->where('customer_id', $customer_id)->where('referal_code', $referal_code)->delete()) {
                 return response()->json(['status' => true, 'message' => 'Referal Code successfully Unblocked']);
             } else {

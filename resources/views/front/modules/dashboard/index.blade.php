@@ -828,6 +828,7 @@
                                                             <?php 
                                                             if(isset($referalCustomer['coupon_name'])){
                                                                 foreach(@$referalCustomer['coupon_name'] as $coupon){
+                                                                    // print_r("coupon: " . $coupon);
                                                                     if(isReferalCodeBlocked(Auth::guard('customer')->user()->id,$customerId,$coupon)){
                                                                         echo  $coupon . '&nbsp;&nbsp;&nbsp;&nbsp; <span class="codeBlock" data-affiliateId="'. Auth::guard('customer')->user()->id .'" data-customerId="'. $customerId .'" data-couponId="'. $coupon .'"  data-status="remove" style="color:blue;fornt-size:14px;cursor:pointer">Unblock</span></br>';
                                                                     } else {
@@ -943,7 +944,10 @@
                                                     
                                                     $commission_percentage = $referalOrder->coupon->discount_value;
                                                     $commission_percentage = $referalMaxPercentage - $commission_percentage;
-                                                    $commission =  ($referalOrder->sub_total * $commission_percentage) / 100;
+                                                    $originalItemTotal = $referalOrder->items->sum(function ($item) {
+                                                        return (float) $item->selling_price * (int) $item->qty;
+                                                    });
+                                                    $commission = ($originalItemTotal * $commission_percentage) / 100;
                                                     $totalCommission  += @$commission;
                                                     ?>
                                                     <tr style="border-bottom:1px solid #d3cccc;margin-bottom:1px">
