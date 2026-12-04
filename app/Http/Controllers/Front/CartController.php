@@ -27,6 +27,10 @@ class CartController extends Controller
 
     public function index(Request $request)
     {
+        if ((int) Auth::guard('customer')->user()?->user_role_id === 5) {
+            return redirect()->route('front-home.index')->with('error', 'Affiliate accounts cannot purchase products.');
+        }
+
         // try {
         if (!empty($request->checkoutFrom)) {
             if (auth()->guard('customer')->check()) {
@@ -57,6 +61,13 @@ class CartController extends Controller
     public function addToCart(Request $request)
     {
         try {
+            if ((int) Auth::guard('customer')->user()?->user_role_id === 5) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Affiliate accounts cannot purchase products.',
+                ], 403);
+            }
+
             $userId = Auth::guard('customer')->id();
             $productId = $request->input('product_id');
             $quantity  = $request->input('quantity', 1);
@@ -360,6 +371,13 @@ class CartController extends Controller
             ->where('is_active', 1)
             ->first();
             if ($referalCoupon) { 
+                if (
+                    (int) $referalCoupon->user_role_id === 5
+                    && (int) (Auth::guard('customer')->user()->user_role_id ?? 0) === 5
+                ) {
+                    return response()->json(['status' => false, 'message' => 'Affiliate accounts cannot redeem affiliate referral codes.']);
+                }
+
                 $affilaiteId = $referalCoupon->id;
                 $customerId = Auth::guard('customer')->id();
                 $couponCode = $request->coupon_code;
@@ -395,7 +413,7 @@ class CartController extends Controller
                 $coupon = Coupon::where('coupon_code', $request->coupon_code)
                     ->where('is_active', 1)
                     ->where(function ($query) {
-                        $query->where('end_date', '>=', Carbon::now())
+                        $query->where('end_date', '>=', Carbon::today())
                             ->orwhereNull('end_date');
                     })
                     ->where(function ($query) use ($userId) {
@@ -405,6 +423,13 @@ class CartController extends Controller
                     ->first();
                 if (!$coupon) {
                     return response()->json(['status' => false, 'message' => 'Invalid or inactive coupon.']);
+                }
+
+                if (
+                    $coupon->created_by
+                    && (int) (Auth::guard('customer')->user()->user_role_id ?? 0) === 5
+                ) {
+                    return response()->json(['status' => false, 'message' => 'Affiliate accounts cannot redeem affiliate coupons.']);
                 }
                 
                 $checkCategory = $coupon->category_id;
@@ -466,7 +491,7 @@ class CartController extends Controller
                 if ($userId && $coupon->per_user_avalibity > 0) {
                     $perUserUsed = CouponUse::where('user_id', $userId)->where('coupon_id', $coupon->id)->count();
                     if ($coupon->per_user_avalibity <= $perUserUsed) {
-                        return response()->json(['status' => false, 'message' => 'Coupon limit reached.']);
+                        return response()->json(['status' => false, 'message' => 'Coupon limit reachedd.']);
                     }
                 }
 
@@ -484,16 +509,20 @@ class CartController extends Controller
 
                 // Limit check
                 if (!$coupon->is_unlimited && $coupon->available_coupons <= 0) {
-                    return response()->json(['status' => false, 'message' => 'Coupon limit reached.']);
+                    $message = !empty($coupon->created_by) ? 'Coupon expired.' : 'Coupon limit reached.';
+                    return response()->json(['status' => false, 'message' => $message]);
                 }
 
                 // Private user check
-                if ($coupon->coupon_type === 'private') {
+                $couponUsers = $coupon->coupon_user->pluck('user_id')
+                    ->map(static function ($id) {
+                        return (int) $id;
+                    })->all();
+                if ($couponUsers || $coupon->coupon_type === 'private') {
                     if (!$userId) {
                         return response()->json(['status' => false, 'message' => 'Login required to apply this coupon.']);
                     }
-                    $couponUsers = $coupon?->coupon_user?->pluck('user_id')?->toArray() ?? [];
-                    if (!in_array($userId, $couponUsers)) {
+                    if (!in_array((int) $userId, $couponUsers, true)) {
                         return response()->json(['status' => false, 'message' => 'You are not allowed to use this private coupon.']);
                     }
                     /* if (!$request->user_id || !$coupon->customers->contains($request->user_id)) {
@@ -550,6 +579,11 @@ class CartController extends Controller
         $today = now()->toDateString();
         // Step 2: Fetch Active Coupons with Valid Date Range
         $coupons = Coupon::where('is_active', 1)
+            ->where(function ($query) {
+                $query->where('is_unlimited', 1)
+                    ->orWhere('available_coupons', '>', 0)
+                    ->orWhereNull('available_coupons');
+            })
             ->where(function ($q) use ($today) {
                 $q->whereNull('start_date')->orWhere('start_date', '<=', $today);
             })

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Cookie;
 use App\Http\Requests\Auth\AuthRequest;
@@ -373,6 +374,11 @@ class AuthController extends Controller
             if(!empty($request->referral)){
                 $refuser = User::where('user_referral_code', $request->referral)->first();
                 if(!empty($refuser)){
+                    if ((int) $refuser->user_role_id === 5 && Schema::hasColumn('users', 'parent_id')) {
+                        $user->parent_id = $refuser->id;
+                        $user->save();
+                    }
+
                     $refuser->wallet_avl_balance = $refuser->wallet_avl_balance + $sender_amount;
                     $refuser->referral_wallet = $refuser->referral_wallet + $sender_amount;
                     $refuser->save();

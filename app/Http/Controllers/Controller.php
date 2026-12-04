@@ -200,7 +200,8 @@ class Controller extends BaseController
     {
         // $checkoutData = session()->get('checkoutData') ?? [];
         // $checkoutItemData = session()->get('checkoutItemData') ?? [];
-        // print_r($checkoutData);die;
+        
+
         if (!empty($checkoutData)) {
             //Create TOrder
             $obj    =   new Order;

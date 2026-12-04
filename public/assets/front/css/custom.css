@@ -225,7 +225,15 @@ li.size-chart {cursor: pointer;}
 .s-variant-rectangle {padding: 5px 15px;border-radius: 25px;color: #000;width: auto !important;height: auto !important;}
 .custom-seller-slider .owl-item {width: 25% !important;}
 
-#flash-msg {margin: 0px;bottom: 10px;left: 50%;background: #000000;border: 1px solid #000;color: #fff;font-size: 16px;text-transform: capitalize;position: fixed;z-index: 9999;}
+#flash-msg.flash-toast {position: fixed;top: 24px;right: 24px;bottom: auto;left: auto;z-index: 99999;display: flex;align-items: center;gap: 12px;width: max-content;max-width: min(420px, calc(100vw - 32px));margin: 0;padding: 14px 18px;border: 1px solid #e5e7eb;border-left: 4px solid #22a06b;border-radius: 10px;background: #fff;color: #1f2937;box-shadow: 0 10px 30px rgba(15, 23, 42, .18);font-size: 14px;font-weight: 500;text-transform: none;animation: flash-toast-in .22s ease-out;}
+#flash-msg.flash-toast-error {border-left-color: #dc3545;}
+#flash-msg.flash-toast-warning {border-left-color: #e0a800;}
+#flash-msg.flash-toast-success {border-left-color: #22a06b;}
+#flash-msg.flash-toast i {font-size: 18px;color: #22a06b;}
+#flash-msg.flash-toast-error i {color: #dc3545;}
+#flash-msg.flash-toast-warning i {color: #e0a800;}
+@keyframes flash-toast-in {from {opacity: 0;transform: translateY(-8px);} to {opacity: 1;transform: translateY(0);}}
+@media (max-width: 575px) {#flash-msg.flash-toast {top: 12px;right: 12px;max-width: calc(100vw - 24px);}}
 #toast-container.toast-top-right .toast-success {background-image: none !important;}
 .toast-message i {font-size: 20px;margin-right: 7px;}
 .toast-message {display: flex;align-items: center;font-size: 16px;}

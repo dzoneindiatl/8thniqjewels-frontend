@@ -468,10 +468,6 @@
                                                 <td>Sub-Total</td>
                                                 <td style="text-align:right;font-weight:bold;" id="totalMrp">₹0</td>
                                             </tr>
-                                            <tr>
-                                                <td>Shipping</td>
-                                                <td style="text-align: right; font-weight: bold;" id="totalShippingCharge">₹0</td>
-                                            </tr>
                                             <tr class="total">
                                                 <td>Discount</td>
                                                 <td style="text-align: right; font-weight: bold; color: #ffb932; " class="total-amount" id="totalDiscount">₹0</td>
@@ -490,6 +486,18 @@
                                             </tr>
                                             <tr class="total">
                                                 <td>Cart total</td>
+                                                <td style="text-align: right; font-weight: bold;" id="cartTotal">₹0</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Shipping charges</td>
+                                                <td style="text-align: right; font-weight: bold;" id="totalShippingCharge">₹0</td>
+                                            </tr>
+                                            <tr class="total">
+                                                <td>Total payable</td>
+                                                <td style="text-align: right; font-weight: bold;" id="totalPayable">₹0</td>
+                                            </tr>
+                                            <tr class="total" id="amountDueNowRow" style="display:none;">
+                                                <td>50% deposit due now</td>
                                                 <td style="text-align: right; font-weight: bold;" class="finalAmount">₹0</td>
                                             </tr>
                                         </table>

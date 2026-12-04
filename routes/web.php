@@ -97,6 +97,7 @@ Route::name('front-')->group(function () {
 
         Route::get('/coupons', [App\Http\Controllers\Front\CouponController::class, 'index'])->name('user.coupon.index');
         Route::post('/coupons', [App\Http\Controllers\Front\CouponController::class, 'store'])->name('user.coupon.save');
+        Route::delete('/coupons/{coupon}', [App\Http\Controllers\Front\CouponController::class, 'destroy'])->name('user.coupon.delete');
         Route::get('/wishlist', [App\Http\Controllers\Front\DashboardController::class, 'wishlist'])->name('user.wishlist');
         Route::get('/logout', [App\Http\Controllers\Front\Auth\AuthController::class, 'logout'])->name('user.logout');
         Route::post('/update-profile', [App\Http\Controllers\Front\DashboardController::class, 'updateProfile'])->name('user.updateProfile');
@@ -143,4 +144,3 @@ Route::name('front-')->group(function () {
 Route::post('/checkVarientStock', [App\Http\Controllers\Front\HomeController::class, 'variantStockCheck'])->name('variant.stock.check');
 Route::get('product/collection/{slug}', [HomeController::class, 'collectionListing'])->name('collections.show');
 Route::get('{slug}/{subSlug?}', [HomeController::class, 'productListing'])->name('category.show');
-

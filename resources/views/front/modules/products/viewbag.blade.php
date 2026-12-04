@@ -164,8 +164,6 @@
             }
         });
 
-        localStorage.removeItem('coupon_id');
-        localStorage.removeItem('coupon_discount');
         getCoupon();
 
         function applyCoupon(couponCode) {
