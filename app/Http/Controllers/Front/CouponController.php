@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use App\Models\CouponUse;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -34,18 +35,59 @@ class CouponController extends Controller
         $couponPage = Coupon::with('coupon_user')->where('created_by', $user->id)
             ->orderByDesc('id')
             ->paginate(10);
+        $couponPrefix = $user->couponCodePrefix();
+        $couponUsesByCoupon = CouponUse::with('user:id,name')
+            ->whereIn('coupon_id', collect($couponPage->items())->pluck('id'))
+            ->select('coupon_uses.*')
+            ->selectSub(
+                DB::table('orders')
+                    ->selectRaw('COUNT(*)')
+                    ->whereColumn('orders.user_id', 'coupon_uses.user_id')
+                    ->whereColumn('orders.id', '<', 'coupon_uses.order_id'),
+                'previous_order_count'
+            )
+            ->get()
+            ->groupBy('coupon_id');
 
-        $coupons = collect($couponPage->items())->map(function (Coupon $coupon) {
+        $coupons = collect($couponPage->items())->map(function (Coupon $coupon) use ($couponPrefix, $couponUsesByCoupon) {
+                $endDate = $coupon->end_date ? substr((string) $coupon->end_date, 0, 10) : '';
+                $couponUses = $couponUsesByCoupon->get($coupon->id, collect());
+                $redeemers = $couponUses->map(function (CouponUse $couponUse) {
+                    $name = $couponUse->user->name ?? 'Customer #' . $couponUse->user_id;
+                    $userType = $couponUse->order_id === null
+                        ? 'Unknown'
+                        : ((int) $couponUse->previous_order_count > 0 ? 'Repeat' : 'New');
+
+                    return [
+                        'name' => $name,
+                        'user_type' => $userType,
+                    ];
+                })->unique('name')->values();
+                $usedBy = $redeemers->pluck('name')->values();
+                $userTypes = $redeemers->map(function (array $redeemer) {
+                    return $redeemer['name'] . ' (' . $redeemer['user_type'] . ')';
+                })->values();
+                $hasExpiredUnused = $endDate !== ''
+                    && Carbon::parse($endDate)->lt(Carbon::today())
+                    && $couponUses->isEmpty();
+
                 return [
                     'id' => $coupon->id,
                     'name' => $coupon->name ?? $coupon->coupon_name ?? '',
                     'coupon_code' => $coupon->coupon_code,
+                    'coupon_code_suffix' => str_starts_with($coupon->coupon_code, $couponPrefix)
+                        ? substr($coupon->coupon_code, strlen($couponPrefix))
+                        : $coupon->coupon_code,
                     'discount_type' => $coupon->discount_type,
                     'discount_value' => $coupon->discount_value,
                     'min_cart_value' => $coupon->min_cart_value ?? $coupon->min_amount ?? null,
                     'max_discount' => $coupon->max_discount,
                     'start_date' => $coupon->start_date ? substr((string) $coupon->start_date, 0, 10) : '',
-                    'end_date' => $coupon->end_date ? substr((string) $coupon->end_date, 0, 10) : '',
+                    'end_date' => $endDate,
+                    'has_expired_unused' => $hasExpiredUnused,
+                    'used_by' => $usedBy,
+                    'user_types' => $userTypes,
+                    'coupon_type' => $coupon->coupon_user->isNotEmpty() ? 'Private' : 'Public',
                     'is_unlimited' => (int) ($coupon->is_unlimited ?? 0),
                     'available_coupons' => $coupon->available_coupons,
                     'per_user_avalibity' => $coupon->per_user_avalibity,
@@ -81,16 +123,14 @@ class CouponController extends Controller
 
         $columns = Schema::getColumnListing((new Coupon())->getTable());
         $couponId = filter_var($request->input('coupon_id'), FILTER_VALIDATE_INT);
-        $uniqueCouponCode = Rule::unique('coupons', 'coupon_code');
-        if ($couponId !== false && $couponId !== null) {
-            $uniqueCouponCode->ignore($couponId);
-        }
+        $couponPrefix = $user->couponCodePrefix();
+        $couponCodeMaxLength = max(1, 100 - strlen($couponPrefix));
 
         $hasParentId = Schema::hasColumn('users', 'parent_id');
         $validator = Validator::make($request->all(), [
             'coupon_id' => ['nullable', 'integer', 'exists:coupons,id'],
             'name' => ['required', 'string', 'max:255'],
-            'coupon_code' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9]+$/', $uniqueCouponCode],
+            'coupon_code' => ['required', 'string', 'max:' . $couponCodeMaxLength, 'regex:/^[A-Za-z0-9]+$/'],
             'discount_type' => ['required', Rule::in(['flat', 'percentage'])],
             'discount_value' => ['required', 'numeric', 'gt:0'],
             'min_cart_value' => ['nullable', 'numeric', 'min:0'],
@@ -100,7 +140,6 @@ class CouponController extends Controller
             'customer_id' => ['nullable', 'integer', 'exists:users,id'],
             'is_active' => ['required', 'boolean'],
         ], [
-            'coupon_code.unique' => 'The coupon code has already been taken.',
             'end_date.required' => 'Please choose an expiry date.',
         ]);
 
@@ -174,10 +213,24 @@ class CouponController extends Controller
             }
         }
 
+        $fullCouponCode = $couponPrefix . $data['coupon_code'];
+        $duplicateCouponCode = Coupon::where('coupon_code', $fullCouponCode)
+            ->when($coupon->exists, function ($query) use ($coupon) {
+                $query->where('id', '!=', $coupon->id);
+            })
+            ->exists();
+        if ($duplicateCouponCode) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please correct the highlighted fields.',
+                'errors' => ['coupon_code' => ['The coupon code has already been taken.']],
+            ], 422);
+        }
+
         $attributes = [
             'name' => $data['name'],
             'coupon_name' => $data['name'],
-            'coupon_code' => $data['coupon_code'],
+            'coupon_code' => $fullCouponCode,
             'discount_type' => $data['discount_type'],
             'discount_value' => $data['discount_value'],
             'max_discount' => $data['max_discount'] ?? null,

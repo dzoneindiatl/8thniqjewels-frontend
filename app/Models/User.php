@@ -16,6 +16,35 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable,SoftDeletes,HasRoles;
 
+    protected static function booted(): void
+    {
+        static::saved(function (User $user) {
+            if ((int) $user->user_role_id === 5 && empty($user->affiliate_code)) {
+                $user->forceFill([
+                    'affiliate_code' => self::affiliateCodeForId((int) $user->id),
+                ])->saveQuietly();
+            }
+        });
+    }
+
+    public static function affiliateCodeForId(int $userId): string
+    {
+        return 'AFF_' . $userId;
+    }
+
+    public function couponCodePrefix(): string
+    {
+        $name = preg_replace('/[^A-Za-z0-9]/', '', (string) $this->name) ?? '';
+        $phone = preg_replace('/\D/', '', (string) $this->phone_number) ?? '';
+        $affiliateCode = $this->affiliate_code ?: self::affiliateCodeForId((int) $this->id);
+
+        return substr($name, 0, 4)
+            . substr($phone, -4)
+            . '_'
+            . $affiliateCode
+            . '_';
+    }
+
     /**
      * The attributes that are mass assignable.
      *

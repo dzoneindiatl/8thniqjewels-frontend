@@ -21,6 +21,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\Auth\AuthRequest;
 use App\Models\ProductVariantCombination;
 use App\Models\AffliatePaymentHistory;
@@ -33,6 +34,90 @@ use App\Models\ProductVariantCombinationImage;
 
 class DashboardController extends Controller
 {
+    public function affiliateDocument(string $document)
+    {
+        $user = Auth::guard('customer')->user();
+        abort_unless($user && (int) $user->user_role_id === 5, 403);
+
+        $documentColumns = $this->affiliateDocumentColumns();
+
+        abort_unless(isset($documentColumns[$document]), 404);
+
+        $storedPath = $user->{$documentColumns[$document]};
+        $expectedDirectory = 'affiliate-documents/' . $user->id . '/';
+        $normalizedPath = str_replace('\\', '/', (string) $storedPath);
+
+        abort_unless(str_starts_with($normalizedPath, $expectedDirectory), 404);
+        abort_unless(Storage::disk('private')->exists($normalizedPath), 404);
+
+        $absolutePath = Storage::disk('private')->path($normalizedPath);
+        $mimeType = mime_content_type($absolutePath) ?: 'application/octet-stream';
+
+        return response()->file($absolutePath, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="' . basename($normalizedPath) . '"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function uploadAffiliateDocument(Request $request, string $document)
+    {
+        $user = Auth::guard('customer')->user();
+        abort_unless($user && (int) $user->user_role_id === 5, 403);
+
+        $documentColumns = $this->affiliateDocumentColumns();
+        abort_unless(isset($documentColumns[$document]), 404);
+
+        $validator = Validator::make($request->all(), [
+            'document' => 'required|file|mimes:png,jpg,jpeg,pdf|max:5120',
+        ]);
+
+        if ($validator->fails()) {
+            return Redirect::route('user.dashboard')->withErrors($validator);
+        }
+
+        $previousPath = $user->{$documentColumns[$document]};
+        $newPath = $request->file('document')->store('affiliate-documents/' . $user->id, 'private');
+
+        if ($newPath === false) {
+            throw new \RuntimeException('Unable to store replacement affiliate document.');
+        }
+
+        try {
+            $user->{$documentColumns[$document]} = $newPath;
+            $user->save();
+        } catch (\Throwable $exception) {
+            Storage::disk('private')->delete($newPath);
+            Log::error('Unable to update affiliate document.', [
+                'user_id' => $user->id,
+                'document' => $document,
+                'exception' => $exception,
+            ]);
+
+            return Redirect::route('user.dashboard')->withErrors([
+                'document' => 'The document could not be updated. Please try again.',
+            ]);
+        }
+
+        if ($previousPath && str_starts_with(str_replace('\\', '/', $previousPath), 'affiliate-documents/' . $user->id . '/')) {
+            Storage::disk('private')->delete($previousPath);
+        }
+
+        return Redirect::route('user.dashboard')->with('success', 'Document uploaded successfully.');
+    }
+
+    private function affiliateDocumentColumns(): array
+    {
+        return [
+            'pan' => 'pan_document_path',
+            'aadhaar-front' => 'aadhaar_front_document_path',
+            'aadhaar-back' => 'aadhaar_back_document_path',
+            'gst-front' => 'gst_front_document_path',
+            'gst-back' => 'gst_back_document_path',
+        ];
+    }
+
     public function index(Request $request)
     {
         try {

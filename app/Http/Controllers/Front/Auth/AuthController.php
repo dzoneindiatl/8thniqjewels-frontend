@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Cookie;
 use App\Http\Requests\Auth\AuthRequest;
 use Session, Config, DB, Response, Str;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use App\Models\{User, Cart, VariantValue, ProductVariantCombination};
@@ -173,12 +174,12 @@ class AuthController extends Controller
             ], 422);
         }
 
-        if ($user->is_approved == 0) {
-            return response()->json([
-                'status' => false,
-                'errors' => 'Your account is not approved. Please contact admin.'
-            ], 422);
-        }
+        // if ($user->is_approved == 0) {
+        //     return response()->json([
+        //         'status' => false,
+        //         'errors' => 'Your account is not approved. Please contact admin.'
+        //     ], 422);
+        // }
 
         if ($user->id == 1) {
             return response()->json([
@@ -442,6 +443,11 @@ class AuthController extends Controller
                     ->numbers()
                     ->symbols()
             ],
+            'pan_document' => 'nullable|file|mimes:png,jpg,jpeg,pdf|max:5120',
+            'aadhaar_front_document' => 'nullable|file|mimes:png,jpg,jpeg,pdf|max:5120',
+            'aadhaar_back_document' => 'nullable|file|mimes:png,jpg,jpeg,pdf|max:5120',
+            'gst_front_document' => 'nullable|file|mimes:png,jpg,jpeg,pdf|max:5120',
+            'gst_back_document' => 'nullable|file|mimes:png,jpg,jpeg,pdf|max:5120',
             // 'confirm_password' => 'required|same:password',
         ]);
 
@@ -450,6 +456,8 @@ class AuthController extends Controller
         }
 
         DB::beginTransaction();
+        $uploadedDocumentPaths = [];
+        $transactionCommitted = false;
         try {
             $fullName = ucwords($request->name);
 
@@ -475,8 +483,29 @@ class AuthController extends Controller
 
             $user->save();
 
+            $documentFields = [
+                'pan_document' => 'pan_document_path',
+                'aadhaar_front_document' => 'aadhaar_front_document_path',
+                'aadhaar_back_document' => 'aadhaar_back_document_path',
+                'gst_front_document' => 'gst_front_document_path',
+                'gst_back_document' => 'gst_back_document_path',
+            ];
+            foreach ($documentFields as $field => $column) {
+                if ($request->hasFile($field)) {
+                    $path = $request->file($field)->store('affiliate-documents/' . $user->id, 'private');
+                    if ($path === false) {
+                        throw new \RuntimeException('Unable to store affiliate document: ' . $field);
+                    }
+
+                    $uploadedDocumentPaths[] = $path;
+                    $user->{$column} = $path;
+                }
+            }
+            $user->save();
+
             $lastId = $user->id;
             DB::commit();
+            $transactionCommitted = true;
 
             $userId = $user->id;
             $email = $user->email;
@@ -497,7 +526,12 @@ class AuthController extends Controller
 
             return redirect()->back()->with('success', 'You are successfully registered with us!');
         } catch (\Exception $e) {
-            DB::rollBack();
+            if (!$transactionCommitted) {
+                DB::rollBack();
+                foreach ($uploadedDocumentPaths as $path) {
+                    Storage::disk('private')->delete($path);
+                }
+            }
             Log::error($e->getMessage() .''. $e->getLine());
             return response()->json([
                 'status' => false,

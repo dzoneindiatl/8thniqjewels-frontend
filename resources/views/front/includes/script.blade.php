@@ -940,7 +940,7 @@
             }
 
             affiliateCouponPage = page;
-            list.html('<tr><td colspan="6" class="text-center">Loading coupons...</td></tr>');
+            list.html('<tr><td colspan="9" class="text-center">Loading coupons...</td></tr>');
             $.get("{{ route('front-user.coupon.index') }}", { page: page })
                 .done(function (response) {
                     if (response.pagination && response.pagination.last_page > 0 &&
@@ -954,7 +954,7 @@
                     renderAffiliateCouponPagination(response.pagination);
                     if (!response.success || !coupons.length) {
                         list.append($('<tr>').append($('<td>', {
-                            colspan: 6,
+                            colspan: 9,
                             class: 'text-center',
                             text: 'No coupons created yet.'
                         })));
@@ -965,11 +965,19 @@
                         const discount = coupon.discount_type === 'percentage'
                             ? `${coupon.discount_value}%`
                             : `₹${coupon.discount_value}`;
-                        const availability = coupon.customer_ids.length
+                        const availability = coupon.has_expired_unused
+                            ? 'Time lapsed'
+                            : coupon.customer_ids.length
                             ? `Assigned to ${coupon.customer_ids.length} customer(s); one use per customer`
                             : Number(coupon.available_coupons) > 0
                                 ? 'Any customer; one use total'
                                 : 'Expired (already used)';
+                        const usedBy = Array.isArray(coupon.used_by) && coupon.used_by.length
+                            ? coupon.used_by.join(', ')
+                            : '-';
+                        const userTypes = Array.isArray(coupon.user_types) && coupon.user_types.length
+                            ? coupon.user_types.join(', ')
+                            : '-';
                         const editButton = $('<button>', {
                             type: 'button',
                             class: 'btn btn-sm btn-outline-primary editAffiliateCoupon',
@@ -985,7 +993,10 @@
                             .append($('<td>').text(coupon.name))
                             .append($('<td>').text(coupon.coupon_code))
                             .append($('<td>').text(discount))
+                            .append($('<td>').text(coupon.coupon_type))
                             .append($('<td>').text(availability))
+                            .append($('<td>').text(usedBy))
+                            .append($('<td>').text(userTypes))
                             .append($('<td>').text(Number(coupon.is_active) ? 'Active' : 'Inactive'))
                             // .append($('<td>').append(editButton, deleteButton)));
                             .append($('<td>').append(deleteButton)));
@@ -994,7 +1005,7 @@
                     });
                 })
                 .fail(function () {
-                    list.html('<tr><td colspan="6" class="text-center text-danger">Could not load coupons.</td></tr>');
+                    list.html('<tr><td colspan="9" class="text-center text-danger">Could not load coupons.</td></tr>');
                 });
         }
 
@@ -1034,7 +1045,7 @@
             $.each({
                 coupon_id: coupon.id,
                 name: coupon.name,
-                coupon_code: coupon.coupon_code,
+                coupon_code: coupon.coupon_code_suffix ?? coupon.coupon_code,
                 discount_type: coupon.discount_type,
                 discount_value: coupon.discount_value,
                 min_cart_value: coupon.min_cart_value,

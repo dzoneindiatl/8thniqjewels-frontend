@@ -28,6 +28,191 @@
         .header-main.transparent-menu.sticky.is-sticky img.simple-logo {
             display: none;
         }
+
+        .affiliate-documents {
+            border: 1px solid #eee6df;
+            border-radius: 12px;
+            background: #fff;
+            padding: 24px;
+        }
+
+        .affiliate-document-card {
+            height: 100%;
+            border: 1px solid #eee6df;
+            border-radius: 10px;
+            background: #fffdfa;
+            padding: 16px;
+        }
+
+        .affiliate-document-preview {
+            display: flex;
+            height: 145px;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 14px;
+            border-radius: 7px;
+            background: #f7f3ef;
+        }
+
+        .affiliate-document-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .affiliate-document-empty {
+            color: #83776d;
+            font-size: 14px;
+        }
+
+        .affiliate-dashboard-panel.card-white {
+            border: 1px solid #eee6df;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(45, 34, 24, .04);
+        }
+
+        .affiliate-dashboard-panel.card-white h3 {
+            margin-bottom: 18px;
+            font-family: inherit;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+
+        .affiliate-dashboard-panel .card {
+            border: 1px solid #eee6df;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .affiliate-dashboard-panel .card-header {
+            padding: 0;
+            border-bottom: 0;
+            background: #fff;
+        }
+
+        .affiliate-dashboard-panel .accordio-heading {
+            width: 100%;
+            padding: 18px;
+            border: 0;
+            background: #fff;
+            color: #2e2925;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .affiliate-dashboard-panel .card-body {
+            padding: 0 18px 18px;
+        }
+
+        .affiliate-dashboard-panel .table-responsive {
+            border: 1px solid #eee6df;
+            border-radius: 8px;
+        }
+
+        .affiliate-dashboard-panel .table {
+            min-width: 620px;
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .affiliate-dashboard-panel .table > :not(caption) > * > * {
+            padding: 12px;
+            border-color: #f0ebe6;
+        }
+
+        .affiliate-dashboard-panel .table thead th {
+            background: #faf7f4;
+            color: #5f554d;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .affiliate-dashboard-panel .table tfoot th {
+            background: #faf7f4;
+            white-space: nowrap;
+        }
+
+        .affiliate-dashboard-panel .address-list {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 12px 0;
+            padding: 14px;
+            border: 1px solid #eee6df;
+            border-radius: 9px;
+            background: #fffdfa;
+        }
+
+        .affiliate-dashboard-panel .address-list table {
+            width: 100%;
+        }
+
+        .affiliate-dashboard-panel .address-list p {
+            margin-bottom: 0;
+            color: #5f554d;
+            line-height: 1.7;
+        }
+
+        .affiliate-dashboard-panel .primary-address-choice {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            color: #665b52;
+            font-size: 12px;
+        }
+
+        .affiliate-dashboard-panel .address-actions {
+            white-space: nowrap;
+        }
+
+        .affiliate-dashboard-panel .affiliate-empty-state {
+            padding: 28px 16px;
+            border: 1px dashed #e6ddd5;
+            border-radius: 8px;
+            color: #756b63;
+            text-align: center;
+        }
+
+        .affiliate-dashboard-panel .order-list {
+            border-color: #eee6df;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .affiliate-dashboard-panel .order-list .product-img img {
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .affiliate-dashboard-panel .order-list-profile ul.nav-tabs {
+            max-width: 100%;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .affiliate-dashboard-panel .order-list-profile ul.nav-tabs .nav-link {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 575.98px) {
+            .affiliate-dashboard-panel.card-white {
+                padding: 16px;
+            }
+
+            .affiliate-dashboard-panel .accordio-heading {
+                padding: 14px;
+            }
+
+            .affiliate-dashboard-panel .card-body {
+                padding: 0 12px 12px;
+            }
+        }
     </style>
     <!-- breadcrumb area start -->
     <div class="breadcrumb-area mt-100 pb-50">
@@ -163,14 +348,21 @@
                                                                             <!-- Name -->
                                                                             <input type="hidden" name="coupon_id" value="">
                                                                             <div class="col-xl-3">
-                                                                                <label for="name" class="form-label"><span class="text-danger">*</span>Name</label>
+                                                                                <label for="name" class="form-label"><span class="text-danger">*</span>Coupon Name</label>
                                                                                 <input type="text" class="form-control" id="name" name="name" required="" value="" placeholder="Name">
                                                                             </div>
 
+                                                                            <!-- Affiliate Coupon Prefix -->
+                                                                            <div class="col-xl-6">
+                                                                                <label for="coupon_code_prefix" class="form-label">Affiliate Prefix</label>
+                                                                                <input type="text" class="form-control" id="coupon_code_prefix" value="{{ $user->couponCodePrefix() }}" readonly>
+                                                                            </div>
+
                                                                             <!-- Coupon Code -->
-                                                                            <div class="col-xl-3">
+                                                                            <div class="col-xl-6">
                                                                                 <label for="coupon_code" class="form-label"><span class="text-danger">*</span>Coupon Code</label>
-                                                                                <input type="text" class="form-control" id="coupon_code" name="coupon_code" required pattern="[A-Za-z0-9]+" value="" placeholder="Coupon Code">
+                                                                                <input type="text" class="form-control" id="coupon_code" name="coupon_code" required pattern="[A-Za-z0-9]+" value="" placeholder="Enter your coupon code">
+                                                                                <small class="form-text text-muted">The saved code combines the affiliate prefix above with this code.</small>
                                                                             </div>
 
                                                                             <!-- Discount Type -->
@@ -252,12 +444,77 @@
                         </div>
                     </div>
                     @if (@$user->user_role_id == 5)
+                    @php
+                        $affiliateDocuments = [
+                            ['key' => 'pan', 'label' => 'PAN Card', 'path' => $user->pan_document_path],
+                            ['key' => 'aadhaar-front', 'label' => 'Aadhaar Card - Front', 'path' => $user->aadhaar_front_document_path],
+                            ['key' => 'aadhaar-back', 'label' => 'Aadhaar Card - Back', 'path' => $user->aadhaar_back_document_path],
+                            ['key' => 'gst-front', 'label' => 'GST Document - Front', 'path' => $user->gst_front_document_path],
+                            ['key' => 'gst-back', 'label' => 'GST Document - Back', 'path' => $user->gst_back_document_path],
+                        ];
+                    @endphp
+                    <div class="col-12 mt-3">
+                        <section class="affiliate-documents">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h3 class="mb-1">Verification Documents</h3>
+                                    <p class="text-muted mb-0">Your uploaded documents are private and visible only to you.</p>
+                                </div>
+                                <span class="badge bg-light text-dark border">Optional documents</span>
+                            </div>
+                            <div class="row g-3">
+                                @foreach ($affiliateDocuments as $document)
+                                    @php
+                                        $documentUrl = route('front-user.affiliate.document', ['document' => $document['key']]);
+                                        $extension = strtolower(pathinfo((string) $document['path'], PATHINFO_EXTENSION));
+                                        $isImageDocument = in_array($extension, ['png', 'jpg', 'jpeg'], true);
+                                    @endphp
+                                    <div class="col-sm-6 col-lg-4 col-xl">
+                                        <article class="affiliate-document-card">
+                                            <div class="affiliate-document-preview">
+                                                @if ($document['path'] && $isImageDocument)
+                                                    <a href="{{ $documentUrl }}" target="_blank" rel="noopener" aria-label="View {{ $document['label'] }}">
+                                                        <img src="{{ $documentUrl }}" alt="{{ $document['label'] }}">
+                                                    </a>
+                                                @elseif ($document['path'])
+                                                    <div class="text-center text-muted">
+                                                        <i class="fa fa-file-pdf-o fa-3x mb-2" aria-hidden="true"></i>
+                                                        <div class="small">PDF document</div>
+                                                    </div>
+                                                @else
+                                                    <span class="affiliate-document-empty">No document uploaded</span>
+                                                @endif
+                                            </div>
+                                            <h5 class="mb-2">{{ $document['label'] }}</h5>
+                                            @if ($document['path'])
+                                                <a class="btn btn-sm btn-outline-primary mb-2" href="{{ $documentUrl }}" target="_blank" rel="noopener">View document</a>
+                                            @else
+                                                <p class="small text-muted mb-2">Not uploaded</p>
+                                            @endif
+                                            <form action="{{ route('front-user.affiliate.document.upload', ['document' => $document['key']]) }}" method="POST" enctype="multipart/form-data">
+                                                @csrf
+                                                <label class="form-label small mb-1" for="affiliate-document-{{ $document['key'] }}">
+                                                    {{ $document['path'] ? 'Replace document' : 'Upload document' }}
+                                                </label>
+                                                <input class="form-control form-control-sm mb-2" type="file" id="affiliate-document-{{ $document['key'] }}" name="document" accept=".png,.jpg,.jpeg,.pdf" required>
+                                                <small class="d-block text-muted mb-2">PNG, JPG or PDF (max 5 MB)</small>
+                                                <button class="btn btn-sm btn-primary" type="submit">
+                                                    {{ $document['path'] ? 'Re-upload' : 'Upload' }}
+                                                </button>
+                                            </form>
+                                        </article>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </section>
+                    </div>
                     <div class="col-12 mt-3">
                         <div class="card-white">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h3>My Coupons</h3>
                                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#couponModalCreate">Add Coupon</button>
                             </div>
+                            <p class="text-muted">Your permanent affiliate code: <strong>{{ $user->affiliate_code }}</strong></p>
                             <div class="table-responsive">
                                 <table class="table align-middle">
                                     <thead>
@@ -265,13 +522,16 @@
                                             <th>Name</th>
                                             <th>Coupon Code</th>
                                             <th>Discount</th>
+                                            <th>Coupon Type</th>
                                             <th>Availability</th>
+                                            <th>Used By</th>
+                                            <th>User Type</th>
                                             <th>Status</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="affiliateCouponList">
-                                        <tr><td colspan="6" class="text-center">Loading coupons...</td></tr>
+                                        <tr><td colspan="9" class="text-center">Loading coupons...</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -497,7 +757,7 @@
                                                 } ?></p>
                                             </td>
                                             <td align="right">
-                                                <a href="#" data-bs-toggle="modal" data-bs-target="#add-address" class="edit-address edit_address" data-adddressId=<?php echo $address->id; ?>>  
+                                                <a href="#" data-bs-toggle="modal" data-bs-target="#add-address" class="edit-address edit_address" data-adddressId=<?php echo $address->id; ?>>
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                         <path d="M13.2603 3.60022L5.05034 12.2902C4.74034 12.6202 4.44034 13.2702 4.38034 13.7202L4.01034 16.9602C3.88034 18.1302 4.72034 18.9302 5.88034 18.7302L9.10034 18.1802C9.55034 18.1002 10.1803 17.7702 10.4903 17.4302L18.7003 8.74022C20.1203 7.24022 20.7603 5.53022 18.5503 3.44022C16.3503 1.37022 14.6803 2.10022 13.2603 3.60022Z" stroke="#FFB932" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
                                                         <path d="M11.8896 5.0498C12.3196 7.8098 14.5596 9.9198 17.3396 10.1998" stroke="#FFB932" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
@@ -605,8 +865,8 @@
                     <!--   Dashboard section for customer -->
                     @elseif (@$user->user_role_id==5)
                     <div class="col-md-6">
-                        <div class="card-white mt-3">
-                            <h3>Referal Orders</h3>
+                        <div class="card-white mt-3 affiliate-dashboard-panel affiliate-orders-panel">
+                            <h3>Referral Orders</h3>
                             <div class="order-list-profile mt-20">
                                 <ul class="nav nav-tabs" id="myTab" role="tablist">
                                     <li class="nav-item" role="presentation">
@@ -672,6 +932,9 @@
                                         </div>
                                         @endforeach
                                         @endif
+                                        @if ($referalOrderCurentDetails->isEmpty())
+                                            <div class="affiliate-empty-state">No active referral orders right now.</div>
+                                        @endif
                                     </div>
                                     <!-- Active Order -->
 
@@ -725,6 +988,9 @@
                                             </div>
                                         </div>
                                         @endforeach
+                                        @endif
+                                        @if ($referalOrderDelivedDetails->isEmpty())
+                                            <div class="affiliate-empty-state">No delivered referral orders yet.</div>
                                         @endif
                                     </div>
                                     <!-- Delivered Order -->
@@ -780,33 +1046,38 @@
                                         </div>
                                         @endforeach
                                         @endif
+                                        @if ($referalOrderCancelledDetails->isEmpty())
+                                            <div class="affiliate-empty-state">No cancelled referral orders.</div>
+                                        @endif
                                     </div>
                                     <!-- Cancelled Order -->
                                 </div>
                             </div>
                         </div>
 
-                        <div class="card-white mt-20">
+                        <div class="card-white mt-20 affiliate-dashboard-panel affiliate-customer-panel">
                             <div class="card mb-3">
                                 <div class="card-header" id="headingThree">
                                     <h5 class="mb-0">
                                         <button class="accordio-heading collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#headingThree" aria-controls="headingThree" aria-expanded="false">
-                                          Referal Customer List
+                                          Referred Customers
                                         </button>
                                     </h5>
                                 </div>
                                 <div id="headingThree" class="collapse" aria-labelledby="headingThree" data-bs-parent="#general-question">
                                     <div class="card-body">
-                                        @if($referalCustomerList)
-                                        <table style="width:100%;border:var(--bs-border-color-translucent);">
-                                            <thead>
-                                                <th>Sr. No.</th>
-                                                <th>Customer Name</th>
-                                                <th>Total order</th>
-                                                <th>Used Referal Code</th>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
+                                        @if($referalCustomerList->isNotEmpty())
+                                        <div class="table-responsive">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">#</th>
+                                                        <th scope="col">Customer</th>
+                                                        <th scope="col">Orders</th>
+                                                        <th scope="col">Referral Codes</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
                                                     @php 
                                                     $i = 1;
                                                     $totalOrdercount = 0;
@@ -816,44 +1087,41 @@
                                                     $customerDetail = getUserById($customerId);
                                                     $totalOrdercount += $referalCustomer['total_count'];
                                                     ?>
-                                                    <tr style="border-bottom:1px solid #d3cccc;margin-bottom:1px">
-                                                        <td>{{  $i }}</td>
-                                                        <td>{{  @$customerDetail->name }}</td>
+                                                    <tr>
+                                                        <td>{{ $i }}</td>
+                                                        <td>{{ $customerDetail->name ?? 'Customer' }}</td>
                                                         <td>
                                                             <a href="javascript:void('0')" data-bs-toggle="modal" data-bs-target="#CustomerWiseOrder" class="CustomerWiseOrder"  data-customerId="<?php echo $customerId; ?>" data-affiliateId="<?php echo Auth::guard('customer')->user()->id ?>" >
-                                                                {{  @$referalCustomer['total_count'] }}
+                                                                {{ $referalCustomer['total_count'] }}
                                                             </a>
                                                         </td>
                                                         <td>
-                                                            <?php 
-                                                            if(isset($referalCustomer['coupon_name'])){
-                                                                foreach(@$referalCustomer['coupon_name'] as $coupon){
-                                                                    // print_r("coupon: " . $coupon);
-                                                                    if(isReferalCodeBlocked(Auth::guard('customer')->user()->id,$customerId,$coupon)){
-                                                                        echo  $coupon . '&nbsp;&nbsp;&nbsp;&nbsp; <span class="codeBlock" data-affiliateId="'. Auth::guard('customer')->user()->id .'" data-customerId="'. $customerId .'" data-couponId="'. $coupon .'"  data-status="remove" style="color:blue;fornt-size:14px;cursor:pointer">Unblock</span></br>';
-                                                                    } else {
-                                                                        echo  $coupon . '&nbsp;&nbsp;&nbsp;&nbsp; <span class="codeBlock" data-affiliateId="'. Auth::guard('customer')->user()->id .'" data-customerId="'. $customerId .'" data-couponId="'. $coupon .'" data-status="add" style="color:blue;fornt-size:14px;cursor:pointer">Block</span></br>';
-                                                                    }
-                                                                } 
-                                                            }
-                                                            ?>
+                                                            @foreach($referalCustomer['coupon_name'] ?? [] as $coupon)
+                                                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                                    <span>{{ $coupon }}</span>
+                                                                    @if(isReferalCodeBlocked(Auth::guard('customer')->user()->id, $customerId, $coupon))
+                                                                        <button type="button" class="btn btn-sm btn-outline-secondary codeBlock" data-affiliateId="{{ Auth::guard('customer')->user()->id }}" data-customerId="{{ $customerId }}" data-couponId="{{ $coupon }}" data-status="remove">Unblock</button>
+                                                                    @else
+                                                                        <button type="button" class="btn btn-sm btn-outline-primary codeBlock" data-affiliateId="{{ Auth::guard('customer')->user()->id }}" data-customerId="{{ $customerId }}" data-couponId="{{ $coupon }}" data-status="add">Block</button>
+                                                                    @endif
+                                                                </div>
+                                                            @endforeach
                                                         </td>
                                                     </tr>
                                                     @php $i++; @endphp
                                                     @endforeach
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="2">Total</th>
-                                                    <th>{{  $totalOrdercount }}</th>
-                                                    <th></th>
-                                                    <th></th>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        @else 
-                                            <div class="cart-list mb-20">
-                                                Customer not found.
-                                            </div>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <th colspan="2">Total orders</th>
+                                                        <th>{{ $totalOrdercount }}</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                        @else
+                                            <div class="affiliate-empty-state">No referred customers yet. Customer referrals will appear here.</div>
                                         @endif
                                     </div>
                                 </div>
@@ -861,28 +1129,32 @@
                         </div>
                     </div>
                     <div class="col-md-6 mt-3">
-                        <div class="card-white">
-                            <h3>Vender Address</h3>
-                            @if(!empty($userAddressDetails))
-                                @foreach($userAddressDetails as $address)
+                        <div class="card-white affiliate-dashboard-panel affiliate-address-panel">
+                            <h3>Affiliate Address</h3>
+                            @forelse($userAddressDetails as $address)
                                 <div class="address-list">
                                     <table width="100%">
                                         <tr>
                                             <td>
-                                                <p><?php echo $address->landmark  .' </br>'. $address->address .' </br>'. $states[$address->state_id] .' &nbsp '. $countries[$address->country_id]  .' &nbsp '.  $address->postal_code; ?>
-                                                <?php if($address->is_primary==1) {  echo '<input class="form-check-input primary_address" type="radio" name="primary_address"  value="'.$address->id.'"  checked>';  } else {
-                                                    echo '<input class="form-check-input primary_address" type="radio" name="primary_address"  value="'.$address->id.'" >';
-                                                } ?></p>
+                                                <p>
+                                                    {{ $address->landmark }}<br>
+                                                    {{ $address->address }}<br>
+                                                    {{ $states[$address->state_id] ?? '' }} {{ $countries[$address->country_id] ?? '' }} {{ $address->postal_code }}
+                                                </p>
+                                                <label class="primary-address-choice">
+                                                    <input class="form-check-input primary_address" type="radio" name="primary_address" value="{{ $address->id }}" @checked($address->is_primary == 1)>
+                                                    Primary address
+                                                </label>
                                             </td>
-                                            <td align="right">
-                                                <a href="#" data-bs-toggle="modal" data-bs-target="#add-address" class="edit-address edit_address" data-adddressId=<?php echo $address->id; ?>>  
+                                            <td align="right" class="address-actions">
+                                                <a href="#" aria-label="Edit address" data-bs-toggle="modal" data-bs-target="#add-address" class="edit-address edit_address" data-adddressId="{{ $address->id }}">
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                         <path d="M13.2603 3.60022L5.05034 12.2902C4.74034 12.6202 4.44034 13.2702 4.38034 13.7202L4.01034 16.9602C3.88034 18.1302 4.72034 18.9302 5.88034 18.7302L9.10034 18.1802C9.55034 18.1002 10.1803 17.7702 10.4903 17.4302L18.7003 8.74022C20.1203 7.24022 20.7603 5.53022 18.5503 3.44022C16.3503 1.37022 14.6803 2.10022 13.2603 3.60022Z" stroke="#FFB932" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
                                                         <path d="M11.8896 5.0498C12.3196 7.8098 14.5596 9.9198 17.3396 10.1998" stroke="#FFB932" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
                                                         <path d="M3 22H21" stroke="#FFB932" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
                                                     </svg>
                                                 </a>
-                                                <a href="javascript:void()" class="delete-address" id="removeAddressBtn" data-adddressId=<?php echo $address->id; ?> >
+                                                <a href="javascript:void()" aria-label="Delete address" class="delete-address" id="removeAddressBtn" data-adddressId="{{ $address->id }}">
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                         <path d="M20.9997 6.72998C20.9797 6.72998 20.9497 6.72998 20.9197 6.72998C15.6297 6.19998 10.3497 5.99998 5.11967 6.52998L3.07967 6.72998C2.65967 6.76998 2.28967 6.46998 2.24967 6.04998C2.20967 5.62998 2.50967 5.26998 2.91967 5.22998L4.95967 5.02998C10.2797 4.48998 15.6697 4.69998 21.0697 5.22998C21.4797 5.26998 21.7797 5.63998 21.7397 6.04998C21.7097 6.43998 21.3797 6.72998 20.9997 6.72998Z" fill="#FF0505" />
                                                         <path d="M8.49977 5.72C8.45977 5.72 8.41977 5.72 8.36977 5.71C7.96977 5.64 7.68977 5.25 7.75977 4.85L7.97977 3.54C8.13977 2.58 8.35977 1.25 10.6898 1.25H13.3098C15.6498 1.25 15.8698 2.63 16.0198 3.55L16.2398 4.85C16.3098 5.26 16.0298 5.65 15.6298 5.71C15.2198 5.78 14.8298 5.5 14.7698 5.1L14.5498 3.8C14.4098 2.93 14.3798 2.76 13.3198 2.76H10.6998C9.63977 2.76 9.61977 2.9 9.46977 3.79L9.23977 5.09C9.17977 5.46 8.85977 5.72 8.49977 5.72Z" fill="#FF0505" />
@@ -895,8 +1167,9 @@
                                         </tr>
                                     </table>
                                 </div>
-                                @endforeach
-                            @endif
+                            @empty
+                                <div class="affiliate-empty-state mb-3">No address saved yet. Add an address to keep your affiliate profile up to date.</div>
+                            @endforelse
                             
                             <a href="#" data-bs-toggle="modal" data-bs-target="#add-address" class="add-address">
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -907,29 +1180,32 @@
                             </a>
                         </div>
 
-                        <div class="card-white mt-20">
+                        <div class="card-white mt-20 affiliate-dashboard-panel affiliate-earnings-panel">
                             <div class="card mb-3">
                                 <div class="card-header" id="headingOne">
                                     <h5 class="mb-0">
                                         <button class="accordio-heading collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#headingOne" aria-controls="headingOne" aria-expanded="false">
-                                            Earnings & Commission Section
+                                            Earnings & Commission
                                         </button>
                                     </h5>
                                 </div>
                                 <div id="headingOne" class="collapse" aria-labelledby="headingOne" data-bs-parent="#general-question">
                                     <div class="card-body">
-                                        @if($referalOrderDelivedDetails)
-                                        <table style="width:100%;border:var(--bs-border-color-translucent);">
-                                            <thead>
-                                                <th>Sr. No.</th>
-                                                <th>Order Number</th>
-                                                <th>Customer</th>
-                                                <th>Referal Code</th>
-                                                <th>Order amount</th>
-                                                <th>Referal discount</th>
-                                                <th>Referal Commission</th>
-                                            </thead>
-                                            <tbody>
+                                        @if($referalOrderDelivedDetails->isNotEmpty())
+                                        <div class="table-responsive">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">#</th>
+                                                        <th scope="col">Order</th>
+                                                        <th scope="col">Customer</th>
+                                                        <th scope="col">Referral Code</th>
+                                                        <th scope="col">Order Amount</th>
+                                                        <th scope="col">Referral Discount</th>
+                                                        <th scope="col">Commission</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
                                                     @php 
                                                         $i = 1;
                                                         $totalOrderAmount = 0;
@@ -950,44 +1226,39 @@
                                                     $commission = ($originalItemTotal * $commission_percentage) / 100;
                                                     $totalCommission  += @$commission;
                                                     ?>
-                                                    <tr style="border-bottom:1px solid #d3cccc;margin-bottom:1px">
-                                                        <td>{{  $i }}</td>
-                                                        <td>{{  @$referalOrder->order_number }}</td>
+                                                    <tr>
+                                                        <td>{{ $i }}</td>
+                                                        <td>{{ $referalOrder->order_number }}</td>
                                                         <td>
-                                                            {{ $userAddress->shipping_customer_name }}</br>
-                                                            {{ $userAddress->shipping_address }} ,
-                                                            {{ $userAddress->shipping_city }} ,
-                                                            {{ $userAddress->shipping_state }} ,
-                                                            {{ $userAddress->shipping_country }} , 
-                                                            {{ $userAddress->shipping_pincode }}</br>
-                                                            {{ $userAddress->shipping_phone }}
+                                                            {{ data_get($userAddress, 'shipping_customer_name', 'Customer') }}<br>
+                                                            {{ data_get($userAddress, 'shipping_city') }}, {{ data_get($userAddress, 'shipping_state') }}
                                                         </td>
-                                                        <td>{{  @$referalOrder->coupon_name }}</td>
-                                                        <td>{{  @$referalOrder->sub_total }}</td> 
-                                                        <td>{{  @$referalOrder->coupon_discount }}</td>
-                                                        <td>{{  @$commission }}</td> 
+                                                        <td>{{ $referalOrder->coupon_name }}</td>
+                                                        <td>₹{{ number_format((float) $referalOrder->sub_total, 2) }}</td>
+                                                        <td>₹{{ number_format((float) $referalOrder->coupon_discount, 2) }}</td>
+                                                        <td>₹{{ number_format((float) $commission, 2) }}</td>
                                                     </tr>
                                                     @php $i++; @endphp
                                                     @endforeach
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="4">Total</th>
-                                                    <th>Rs. {{  $totalOrderAmount }}</th>
-                                                    <th>Rs. {{  $toalCouponDiscount }}</th>
-                                                    <th>Rs. {{  $totalCommission }}</th>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        @else 
-                                            <div class="cart-list mb-20">
-                                                Order not found.
-                                            </div>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <th colspan="4">Total</th>
+                                                        <th>₹{{ number_format((float) $totalOrderAmount, 2) }}</th>
+                                                        <th>₹{{ number_format((float) $toalCouponDiscount, 2) }}</th>
+                                                        <th>₹{{ number_format((float) $totalCommission, 2) }}</th>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                        @else
+                                            <div class="affiliate-empty-state">No eligible completed orders yet. Commission details will appear here after referred orders are delivered.</div>
                                         @endif
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="card-white mt-20">
+                        <div class="card-white mt-20 affiliate-dashboard-panel affiliate-payment-panel">
                             <div class="card mb-3">
                                 <div class="card-header" id="headingTwo">
                                     <h5 class="mb-0">
@@ -999,20 +1270,23 @@
                                 
                                 <div id="headingTwo" class="collapse" aria-labelledby="headingTwo" data-bs-parent="#general-question">
                                     <div class="card-body">
-                                        @if($paymentDetails)
-                                        <table style="width:100%;border:var(--bs-border-color-translucent);">
-                                            <thead>
-                                                <th>Sr. No.</th>
-                                                <th>Affiliate</th>
-                                                <th>Payable Amount</th>
-                                                <th>Paid Amount</th>
-                                                <th>Outstanding Amount</th>
-                                                <th>Description</th>
-                                                <th>Transaction ID</th>
-                                                <th>Transaction Type</th>
-                                                <th>Date</th>
-                                            </thead>
-                                            <tbody>
+                                        @if($paymentDetails && count($paymentDetails))
+                                        <div class="table-responsive">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">#</th>
+                                                        <th scope="col">Affiliate</th>
+                                                        <th scope="col">Payable</th>
+                                                        <th scope="col">Paid</th>
+                                                        <th scope="col">Outstanding</th>
+                                                        <th scope="col">Description</th>
+                                                        <th scope="col">Transaction ID</th>
+                                                        <th scope="col">Type</th>
+                                                        <th scope="col">Date</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
                                                    @php 
                                                     $i = 1;
                                                     $payable_amount_total = 0;
@@ -1026,31 +1300,31 @@
                                                         $outstanding_amount_total += @$payment->outstanding_amount;
                                                     }
                                                     ?>
-                                                <tr style="border-bottom:1px solid #d3cccc;margin-bottom:1px">
-                                                        <td>{{  $i }}</td>
-                                                        <td>{{  @$affiliateDetail->name }}</td>
-                                                        <td>{{  @$payment->payable_amount }}</td>
-                                                        <td>{{  @$payment->paid_amount }}</td>
-                                                        <td>{{  @$payment->outstanding_amount }}</td> 
-                                                        <td>{{  @$payment->description }}</td>
-                                                        <td>{{  @$payment->transaction_id }}</td>
-                                                        <td>{{  @$payment->payment_type }}</td>
-                                                        <td><?php  echo date("d-m-Y H:i",strtotime($payment->created_at));  ?></td>
+                                                <tr>
+                                                        <td>{{ $i }}</td>
+                                                        <td>{{ $affiliateDetail->name ?? '—' }}</td>
+                                                        <td>₹{{ number_format((float) $payment->payable_amount, 2) }}</td>
+                                                        <td>₹{{ number_format((float) $payment->paid_amount, 2) }}</td>
+                                                        <td>₹{{ number_format((float) $payment->outstanding_amount, 2) }}</td>
+                                                        <td>{{ $payment->description ?: '—' }}</td>
+                                                        <td>{{ $payment->transaction_id ?: '—' }}</td>
+                                                        <td>{{ $payment->payment_type ?: '—' }}</td>
+                                                        <td>{{ $payment->created_at->format('d M Y, h:i A') }}</td>
                                                     </tr>
                                                     @php $i++; @endphp
                                                     @endforeach
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="4">Outstanding Amount</th>
-                                                    <th>Rs. {{  $outstanding_amount_total }}</th>
-                                                    <th colspan="4"></th>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        @else 
-                                            <div class="cart-list mb-20">
-                                                Payment Histroy not found.
-                                            </div>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <th colspan="4">Current Outstanding</th>
+                                                        <th>₹{{ number_format((float) $outstanding_amount_total, 2) }}</th>
+                                                        <th colspan="4"></th>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                        @else
+                                            <div class="affiliate-empty-state">No payment history available yet.</div>
                                         @endif
                                     </div>
                                 </div>

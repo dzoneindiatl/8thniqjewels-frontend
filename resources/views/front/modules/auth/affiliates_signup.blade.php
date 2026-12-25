@@ -2,14 +2,195 @@
 <link href="{{ asset('assets/front/8thniqjewells/assets/css/login.css') }}" rel="stylesheet">
 
 @section('content')  
-<div class="login-section">
+<style>
+    .affiliate-signup-page {
+        padding: 56px 0;
+        background: #f7f7f8;
+    }
+
+    .affiliate-signup-page .affiliate-signup-shell {
+        width: 100%;
+        max-width: 1080px;
+        height: auto;
+        padding: 36px;
+        border: 1px solid #ece7df;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 18px 50px rgba(31, 24, 20, 0.08);
+    }
+
+    .affiliate-signup-page .affiliate-brand {
+        margin-bottom: 28px !important;
+    }
+
+    .affiliate-signup-page .affiliate-brand img {
+        width: 132px;
+        height: auto;
+    }
+
+    .affiliate-signup-page .white-box {
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .affiliate-signup-page .affiliate-signup-heading {
+        max-width: 720px;
+        margin: 0 auto 28px;
+        text-align: center;
+    }
+
+    .affiliate-signup-page .affiliate-signup-heading h1 {
+        margin: 0 0 10px;
+        color: #25221f;
+        font-size: clamp(28px, 4vw, 38px);
+        font-weight: 600;
+        letter-spacing: -0.04em;
+    }
+
+    .affiliate-signup-page .affiliate-signup-heading p {
+        margin: 0;
+        color: #716c67;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .affiliate-signup-page .affiliate-signup-form-wrap {
+        width: 100% !important;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 !important;
+        text-align: left !important;
+    }
+
+    .affiliate-signup-page .affiliate-signup-form .row {
+        --bs-gutter-x: 20px;
+        --bs-gutter-y: 18px;
+    }
+
+    .affiliate-signup-page .affiliate-signup-form .form-group {
+        margin: 0;
+    }
+
+    .affiliate-signup-page .affiliate-signup-form label {
+        display: block;
+        margin: 0 0 7px;
+        color: #39342f;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .affiliate-signup-page .affiliate-signup-form .form-control.login {
+        width: 100%;
+        min-height: 48px;
+        padding: 11px 14px;
+        border: 1px solid #dcd8d2;
+        border-radius: 8px;
+        background: #fff;
+        color: #292623;
+        font-size: 14px;
+        box-shadow: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .affiliate-signup-page .affiliate-signup-form .form-control.login:focus {
+        border-color: #b58336;
+        box-shadow: 0 0 0 3px rgba(181, 131, 54, 0.14);
+        outline: 0;
+    }
+
+    .affiliate-signup-page .affiliate-form-section {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+        padding: 18px 0 0;
+        border-top: 1px solid #eeeae5;
+    }
+
+    .affiliate-signup-page .affiliate-form-section h2 {
+        margin: 0 0 5px;
+        color: #302b26;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    .affiliate-signup-page .affiliate-form-section p {
+        margin: 0;
+        color: #77716a;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .affiliate-signup-page .affiliate-document-field .form-control.login {
+        min-height: 52px;
+        padding: 8px;
+        background: #fbfaf8;
+    }
+
+    .affiliate-signup-page .affiliate-document-field input[type="file"]::file-selector-button {
+        min-height: 34px;
+        margin: 0 12px 0 0;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 5px;
+        background: #eee9e1;
+        color: #3f3932;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .affiliate-signup-page .affiliate-signup-form .login-button {
+        width: 100%;
+        min-height: 52px;
+        margin-top: 4px;
+        border-radius: 8px;
+        /* background: #a10806; */
+        background-color: rgb(255, 185, 50);
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .affiliate-signup-page .affiliate-signup-form .login-button:hover {
+        background: #820604;
+        transform: translateY(-1px);
+    }
+
+    .affiliate-signup-page .affiliate-login-prompt {
+        margin: 22px 0 0;
+        color: #716c67;
+        text-align: center;
+    }
+
+    @media (max-width: 767px) {
+        .affiliate-signup-page {
+            padding: 28px 0;
+        }
+
+        .affiliate-signup-page .affiliate-signup-shell {
+            padding: 24px 18px;
+            border-radius: 14px;
+        }
+
+        .affiliate-signup-page .affiliate-signup-form .row {
+            --bs-gutter-x: 12px;
+            --bs-gutter-y: 14px;
+        }
+    }
+</style>
+<div class="login-section affiliate-signup-page">
         <div class="container">
-            <div class="login-box" style="width:100%">
-                <div class="text-center w-100 mb-5">
+            <div class="login-box affiliate-signup-shell">
+                <div class="text-center w-100 affiliate-brand">
                     <img src="{{ asset('assets/front/8thniqjewells/assets/img/logo/logo-black.png') }}" width="150" />
                 </div>
                 <div class="white-box">
-                    <h2 class="mb-4">Affiliates REGISTER</h2>
+                    <div class="affiliate-signup-heading">
+                        <h1>Join our affiliate program</h1>
+                        <p>Create your affiliate account and share your documents if available. Document uploads are optional.</p>
+                    </div>
                     <!-- <ul class="nav nav-tabs" id="myTab" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Affiliates</button>
@@ -117,7 +298,7 @@
                     
                     <div class="tab-content" id="myTabContent" style="width: 70%;text-align: center;padding: 50px;margin: auto;">
                         <!-- Referal Form -->
-                        <form action="{{route('front-user.affiliatesPostSignup')}}" method="post" autocomplete="off">  
+                        <form class="affiliate-signup-form" action="{{route('front-user.affiliatesPostSignup')}}" method="post" enctype="multipart/form-data" autocomplete="off">
                         @csrf
                             @if ($errors->any())
                                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -136,72 +317,110 @@
                                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                                 </div>
                             @endif
-                            <div class="tab-pane fade show active" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                            <div class="tab-pane fade show active affiliate-signup-form-wrap" id="profile" role="tabpanel" aria-labelledby="profile-tab">
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>First Name</label> -->
-                                            <input type="text" name="name" class="form-control login" placeholder="Enter Your Name" autocomplete="off" />
+                                            <label for="affiliate_name">Full name <span class="text-danger">*</span></label>
+                                            <input type="text" id="affiliate_name" name="name" class="form-control login" placeholder="Enter your full name" autocomplete="name" required />
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>Email</label> -->
-                                            <input type="email" name="email" class="form-control login" placeholder="Enter your Email" autocomplete="off" />
+                                            <label for="affiliate_email">Email address <span class="text-danger">*</span></label>
+                                            <input type="email" id="affiliate_email" name="email" class="form-control login" placeholder="name@example.com" autocomplete="email" required />
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>Mobile No.</label> -->
-                                            <input type="number" name="phone_number" class="form-control login" placeholder="Enter your Mobile No" autocomplete="off" />
+                                            <label for="affiliate_phone">Mobile number <span class="text-danger">*</span></label>
+                                            <input type="tel" id="affiliate_phone" name="phone_number" class="form-control login" placeholder="10-digit mobile number" autocomplete="tel" inputmode="numeric" required />
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>Mobile No.</label> -->
-                                            <input type="password" name="password" class="form-control login" placeholder="Enter your Password" autocomplete="off" />
+                                            <label for="affiliate_password">Password <span class="text-danger">*</span></label>
+                                            <input type="password" id="affiliate_password" name="password" class="form-control login" placeholder="Create a strong password" autocomplete="new-password" required />
                                         </div>
                                     </div>
                                     <div class="col-md-12">
                                         <div class="form-group">
-                                            <!-- <label>Address</label> -->
-                                            <input type="text" name="address" class="form-control login" placeholder="Enter Address" autocomplete="off" />
+                                            <label for="affiliate_address">Address</label>
+                                            <input type="text" id="affiliate_address" name="address" class="form-control login" placeholder="Enter your address" autocomplete="street-address" />
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>Pan No.</label> -->
-                                            <input type="text" name="pan" class="form-control login" placeholder="Enter your Pan No" autocomplete="off" />
+                                            <label for="affiliate_pan">PAN number</label>
+                                            <input type="text" id="affiliate_pan" name="pan" class="form-control login" placeholder="Enter your PAN number" autocomplete="off" />
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>Gst No</label> -->
-                                            <input type="text" name="gst" class="form-control login" placeholder="Enter your Gst No" autocomplete="off" />
+                                            <label for="affiliate_gst">GST number</label>
+                                            <input type="text" id="affiliate_gst" name="gst" class="form-control login" placeholder="Enter your GST number" autocomplete="off" />
+                                        </div>
+                                    </div>
+                                    <div class="col-12 affiliate-form-section">
+                                        <h2>Identity documents <span class="text-muted">(optional)</span></h2>
+                                        <p>Upload clear images or PDFs. Accepted formats: PNG, JPG, JPEG, PDF. Maximum file size: 5 MB each.</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group affiliate-document-field">
+                                            <label for="pan_document">PAN Card</label>
+                                            <input type="file" id="pan_document" name="pan_document" class="form-control login" accept=".png,.jpg,.jpeg,.pdf" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group affiliate-document-field">
+                                            <label for="aadhaar_front_document">Aadhaar Front</label>
+                                            <input type="file" id="aadhaar_front_document" name="aadhaar_front_document" class="form-control login" accept=".png,.jpg,.jpeg,.pdf" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group affiliate-document-field">
+                                            <label for="aadhaar_back_document">Aadhaar Back</label>
+                                            <input type="file" id="aadhaar_back_document" name="aadhaar_back_document" class="form-control login" accept=".png,.jpg,.jpeg,.pdf" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group affiliate-document-field">
+                                            <label for="gst_front_document">GST Document Front</label>
+                                            <input type="file" id="gst_front_document" name="gst_front_document" class="form-control login" accept=".png,.jpg,.jpeg,.pdf" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group affiliate-document-field">
+                                            <label for="gst_back_document">GST Document Back</label>
+                                            <input type="file" id="gst_back_document" name="gst_back_document" class="form-control login" accept=".png,.jpg,.jpeg,.pdf" />
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>City</label> -->
-                                            <input type="text" name="city" class="form-control login" placeholder="Enter Your City" autocomplete="off" />
+                                            <label for="affiliate_city">City</label>
+                                            <input type="text" id="affiliate_city" name="city" class="form-control login" placeholder="Enter your city" autocomplete="address-level2" />
+                                        </div>
+                                    </div>
+                                    <div class="col-12 affiliate-form-section">
+                                        <h2>Social profiles <span class="text-muted">(optional)</span></h2>
+                                        <p>Add your channels so we can learn more about your audience.</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="affiliate_youtube">YouTube channel</label>
+                                            <input type="text" id="affiliate_youtube" name="youtube" class="form-control login" placeholder="YouTube channel link" autocomplete="url" />
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>Youtube</label> -->
-                                            <input type="text" name="youtube" class="form-control login" placeholder="Enter Youtube channel Link" autocomplete="off" />
+                                            <label for="affiliate_instagram">Instagram profile</label>
+                                            <input type="text" id="affiliate_instagram" name="instagram" class="form-control login" placeholder="Instagram profile link" autocomplete="url" />
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <!-- <label>Instagram</label> -->
-                                            <input type="text" name="instagram" class="form-control login" placeholder="Enter Instagram Link" autocomplete="off" />
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <!-- <label>Facebook</label> -->
-                                            <input type="text" name="facebook" class="form-control login" placeholder="Enter Facebook page Link" autocomplete="off" />
+                                            <label for="affiliate_facebook">Facebook page</label>
+                                            <input type="text" id="affiliate_facebook" name="facebook" class="form-control login" placeholder="Facebook page link" autocomplete="url" />
                                         </div>
                                     </div>
                                 </div>
@@ -219,7 +438,7 @@
                         <!-- Referal Form -->
                     </div>
 
-                    <div class=" text-center form-group">
+                    <div class="affiliate-login-prompt">
                         <p>Already have an account? <a href="{{route('front-user.login')}}" class="forgot-password">Login</a></p>
                     </div>
                 </div>
