@@ -7,6 +7,7 @@ use App\Http\Controllers\FileUploadController;
 
 use App\Http\Controllers\Front\CartController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Front\HomeImageController;
 use App\Http\Controllers\Front\PhonepayController;
 use App\Http\Controllers\Front\CheckoutController;
 use App\Http\Controllers\Front\{ShopController, BulkOrderController, OrderController, DashboardController};
@@ -25,6 +26,9 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
+Route::get('/home-image/{preset}', [HomeImageController::class, 'show'])
+    ->middleware('throttle:120,1')
+    ->name('home.image');
 
 // Route::post('/phonepay-payment', [PhonepayController::class, 'phonepayPayment'])->name('phonepay-payment');
 // Route::post('/phonepay-payment-status', [PhonepayController::class, 'phonepayPaymentStatus'])->name('phonepay-payment-status');

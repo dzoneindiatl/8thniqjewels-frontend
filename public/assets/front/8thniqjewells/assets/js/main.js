@@ -2,15 +2,41 @@
 	"use strict";
 
 	// Sticky menu 
-	var $window = $(window);
-	$window.on('scroll', function () {
-		var scroll = $window.scrollTop();
-		if (scroll < 300) {
-			$(".sticky").removeClass("is-sticky");
-		} else {
-			$(".sticky").addClass("is-sticky");
+	var stickyElements = document.querySelectorAll('.sticky');
+	var scrollTopButton = document.querySelector('.scroll-top');
+	var scrollFrame = 0;
+	var previousStickyState = null;
+	var previousScrollTopState = null;
+
+	function updateScrollUi() {
+		var scrollPosition = window.pageYOffset || document.documentElement.scrollTop || 0;
+		var shouldBeSticky = scrollPosition >= 300;
+		var shouldShowScrollTop = scrollPosition > 600;
+
+		if (shouldBeSticky !== previousStickyState) {
+			stickyElements.forEach(function (element) {
+				element.classList.toggle('is-sticky', shouldBeSticky);
+			});
+			previousStickyState = shouldBeSticky;
 		}
-	});
+
+		if (scrollTopButton && shouldShowScrollTop !== previousScrollTopState) {
+			scrollTopButton.classList.toggle('not-visible', !shouldShowScrollTop);
+			previousScrollTopState = shouldShowScrollTop;
+		}
+	}
+
+	window.addEventListener('scroll', function () {
+		if (scrollFrame) {
+			return;
+		}
+
+		scrollFrame = window.requestAnimationFrame(function () {
+			scrollFrame = 0;
+			updateScrollUi();
+		});
+	}, { passive: true });
+	updateScrollUi();
 
 	// slide effect dropdown
 	function dropdownAnimation() {
@@ -155,7 +181,7 @@
 		var $row = $this.attr("data-row") ? parseInt($this.attr("data-row"), 10) : 1;
 		$this.slick({
 			infinite: true,
-			autoplay: true,
+			autoplay: $this.data('autoplay') !== false,
 			arrows: true,
 			dots: false,
 			slidesToShow: 5,
@@ -432,8 +458,9 @@
 	});
 
 	// testimonial carousel active js
-	$('.testimonial-carousel-active').slick({
-		autoplay: true,
+	var testimonialCarousel = $('.testimonial-carousel-active');
+	testimonialCarousel.slick({
+		autoplay: testimonialCarousel.data('autoplay') !== false,
 		infinite: true,
 		fade: false,
 		dots: true,
@@ -521,7 +548,7 @@
 	// paraxify active
 	var parallaxActive = '.single-lookbook-section',
 		myParaxify;
-	if (parallaxActive.length) {
+	if (document.querySelector(parallaxActive)) {
 		myParaxify = paraxify(parallaxActive, {
 			speed: 1,
 			boost: 1
@@ -632,13 +659,6 @@
 
 
 	// scroll to top
-	$(window).on('scroll', function () {
-		if ($(this).scrollTop() > 600) {
-			$('.scroll-top').removeClass('not-visible');
-		} else {
-			$('.scroll-top').addClass('not-visible');
-		}
-	});
 	$('.scroll-top').on('click', function (event) {
 		$('html,body').animate({
 			scrollTop: 0
@@ -684,8 +704,10 @@ const setRightValue = () => {
 	range.style.right = 100 - percent + "%";
 };
 
-inputLeft.addEventListener("input", setLeftValue);
-inputRight.addEventListener("input", setRightValue);
+if (inputLeft && inputRight && thumbLeft && thumbRight && range) {
+	inputLeft.addEventListener("input", setLeftValue);
+	inputRight.addEventListener("input", setRightValue);
+}
 
 function rangeLeftSlider(value) {
 	document.getElementById('range2LeftValue').innerHTML = value;

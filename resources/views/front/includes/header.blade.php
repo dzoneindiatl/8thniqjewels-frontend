@@ -75,7 +75,7 @@
                                                                                 <li>
                                                                                     <?php $subcategory_image_url = asset('uploads/categories/'.$subcategories->getAttributes()['image']);  ?>
                                                                                     <a href="<?php echo env('WEBSITE_URL').$cat?->slug.'/'.$subcategories?->slug; ?>">
-                                                                                        <img src="<?php echo $subcategory_image_url; ?>" alt="jewellery">
+                                                                                        <img src="<?php echo $subcategory_image_url; ?>" alt="jewellery" loading="lazy" decoding="async">
                                                                                         <span>{{ @$subcategories->name }}</span>
                                                                                     </a>
                                                                                 </li>
@@ -86,7 +86,7 @@
                                                                             <div class="bennar-bottom">
                                                                                 <div class="img-content">
                                                                                     <div>
-                                                                                        <img src="{{ asset('assets/front/8thniqjewells/assets/img/all-jew-menu-bottom.png') }}" alt="">
+                                                                                        <img src="{{ asset('assets/front/8thniqjewells/assets/img/all-jew-menu-bottom.png') }}" alt="" loading="lazy" decoding="async">
                                                                                     </div>
                                                                                     <div>
                                                                                         <h3>Jewellery for Every Moment—See It
@@ -105,7 +105,7 @@
                                                                         <div class="card-img">
                                                                             <?php 
                                                                             $category_image_url = asset('uploads/categories/'.$cat->getAttributes()['image']);  ?>
-                                                                            <img src="<?php echo $category_image_url; ?>" alt="">
+                                                                            <img src="<?php echo $category_image_url; ?>" alt="" loading="lazy" decoding="async">
                                                                         </div>
                                                                         <h3><?php echo @$cat->description; ?></h3>
                                                                         <a href="<?php echo env('WEBSITE_URL').$cat?->slug; ?>">
@@ -130,7 +130,7 @@
                                                                                 <li>
                                                                                     <?php $subcategory_image_url = asset('uploads/categories/'.$subcategories->getAttributes()['image']);  ?>
                                                                                     <a href="<?php echo env('WEBSITE_URL').$cat?->slug.'/'.$subcategories?->slug; ?>">
-                                                                                        <img src="<?php echo $subcategory_image_url; ?>" alt="jewellery">
+                                                                                        <img src="<?php echo $subcategory_image_url; ?>" alt="jewellery" loading="lazy" decoding="async">
                                                                                         <span>{{ @$subcategories->name }}</span>
                                                                                     </a>
                                                                                 </li>
@@ -142,7 +142,7 @@
                                                                                 <div class="img-content">
                                                                                     <div>
                                                                                         <img 
-                                                                                        src="{{ asset('assets/front/8thniqjewells/assets/img/all-jew-menu-bottom.png') }}" alt="">
+                                                                                        src="{{ asset('assets/front/8thniqjewells/assets/img/all-jew-menu-bottom.png') }}" alt="" loading="lazy" decoding="async">
                                                                                     </div>
                                                                                     <div>
                                                                                         <h3>Jewellery for Every Moment—See It
@@ -161,7 +161,7 @@
                                                                         <div class="card-img">
                                                                             <?php 
                                                                             $category_image_url = asset('uploads/categories/'.$cat->getAttributes()['image']);  ?>
-                                                                            <img src="<?php echo $category_image_url; ?>" alt="">
+                                                                            <img src="<?php echo $category_image_url; ?>" alt="" loading="lazy" decoding="async">
                                                                         </div>
                                                                         <h3><?php echo @$cat->description; ?></h3>
                                                                         <a href="<?php echo env('WEBSITE_URL').$cat?->slug; ?>">

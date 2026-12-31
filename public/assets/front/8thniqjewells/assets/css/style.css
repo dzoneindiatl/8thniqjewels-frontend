@@ -7910,15 +7910,13 @@ img.test-right {
 
 .gallery-wrap .item {
     flex: 1;
+    min-width: 0;
     height: 100%;
-    background-position: center;
-    background-size: cover;
-    background-repeat: none;
-    transition: flex 0.8s ease;
+    transition: none;
 }
 
-.item:hover {
-    flex: 7;
+.gallery-wrap .item:hover {
+    flex: 1;
 }
 
 .social {

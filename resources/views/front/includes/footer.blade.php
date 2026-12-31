@@ -13,7 +13,7 @@
                 <div class="col-md-6 col-lg-3">
                     <div class="instagram-img promises_items">
                         <?php $promises_url = asset('uploads/banners/'.$promises->media);  ?>
-                        <img src="{{  $promises_url }}">
+                        <img src="{{  $promises_url }}" loading="lazy" decoding="async">
                         <div class="instagram-img-cnt">
                             <a href="#"><div class="footer-widget-title text-center text-black">{{ $promises->title }}</div></a>
                             <p><?php echo $promises->short_description;  ?></p>
@@ -155,7 +155,8 @@
                     </div>
                     <div class="col-md-6 ms-auto order-1 order-md-2">
                         <div class="footer-payment">
-                            <img src="{{ asset('assets/front/8thniqjewells/assets/img/payment.png') }}" alt="">
+                            <img src="{{ asset('assets/front/8thniqjewells/assets/img/payment.png') }}" width="364"
+                                height="36" alt="" loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>
@@ -189,7 +190,8 @@
                     <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <img src="{{ asset('assets/front/8thniqjewells/assets/img/offer/offer-1.jpg') }}" width="100%" />
+                    <img src="{{ asset('assets/front/8thniqjewells/assets/img/offer/offer-1.jpg') }}" width="800"
+                        height="800" style="width:100%;height:auto" loading="lazy" decoding="async" />
                 </div>
             </div>
         </div>
