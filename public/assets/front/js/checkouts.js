@@ -834,6 +834,7 @@ function calculateCartTotals(cartItems) {
         totalMrp += itemPrice * quantity;
         totalDiscount += (itemPrice - sellingPrice) * quantity;
         fullProductTotal += itemTotal;
+        console.log("itemTotal line no 837",itemTotal)
         if (isMakeToOrder) {
             depositProductTotal += itemTotal / 2;
             makeToOrderPending += itemTotal / 2;
@@ -860,6 +861,8 @@ function calculateCartTotals(cartItems) {
     let dueNowTotal = hasMakeToOrderItem
         ? depositProductTotal + shippingCharge - couponDiscount
         : fullOrderTotal;
+    console.log("dueNowTotal line no 864",dueNowTotal)
+    console.log("depositProductTotal",depositProductTotal,"shippingCharge",shippingCharge,"couponDiscount",couponDiscount)
     let pendingAmount = hasMakeToOrderItem
         ? Math.max(0, fullOrderTotal - dueNowTotal)
         : 0;

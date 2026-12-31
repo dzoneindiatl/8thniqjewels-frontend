@@ -891,7 +891,6 @@ if (!function_exists('moveCartSessionDataToCheckoutSessionData')) {
     $checkoutData['total'] = $totalPrice;
     $checkoutData['total_with_taxes'] = $totalPrice;
     $checkoutData['tax'] = $checkoutTaxArr;
-
     session()->put('checkoutData', $checkoutData);
   }
 }
